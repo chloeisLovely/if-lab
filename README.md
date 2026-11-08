@@ -6,6 +6,12 @@
 - NOLCO: 함께 배우고 나누는 사회적 가치
 - ASNM: 아이디어를 실제 기술과 서비스로 구현하는 역량
 
+## 공식 인물 프로필 · 검색 연결
+
+- [이경심 | Kyungsim Lee · Chloe Lee — AI 교육·기술·비즈니스](https://chloeislovely.github.io/if-lab/kyungsim-lee.html)
+- [Kyungsim (Chloe) Lee — English profile](https://chloeislovely.github.io/if-lab/kyungsim-lee-en.html)
+- 검증 가능한 대외 보도, 공공 기록 및 교육기관 프로필을 공식 인물 페이지에서 확인할 수 있습니다. 동명이인과 경력을 혼동하지 않습니다.
+
 ## 실행
 
 별도 패키지 설치 없이 Python 3와 브라우저로 실행합니다.
