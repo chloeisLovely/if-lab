@@ -42,7 +42,6 @@ import json
 import xml.etree.ElementTree as ET
 
 person_id = base + '/kyungsim-lee.html#person'
-linkedin_url = 'https://www.linkedin.com/in/kyungsim-chloe-lee-452a392a6/'
 website_id = base + '/#website'
 iflab_id = base + '/#iflab'
 nolco_id = base + '/impact.html#nolco'
@@ -94,10 +93,6 @@ for filename, (title, description) in meta_specs.items():
 
     if filename == 'index.html':
         doc = doc.replace('Founder · Educator · AI &amp; Technology Innovator', 'IF LAB (ASNM) · NOLCO 대표 | 코드클럽한국위원회 융합·AI 분과장')
-        # Add a direct link to the owner's public professional profile.
-        connect_link = '<a href="#contact">Contact</a>'
-        assert connect_link in doc, 'Homepage footer anchor missing'
-        doc = doc.replace(connect_link, connect_link + '<a href="' + linkedin_url + '" target="_blank" rel="noopener noreferrer">LinkedIn</a>', 1)
         # Extend the existing visible FAQ with concise, factual answers.
         faq = '<div class="faq-list">'
         if faq in doc:
@@ -118,11 +113,6 @@ for filename, (title, description) in meta_specs.items():
         doc = doc.replace('NOLCO leader, IF LAB brand creator, and an applied AI · data education strategist based in South Korea.', 'head of IF LAB (ASNM) and NOLCO, and head of the AI Convergence Division at Code Club Korea, based in South Korea. Her fields of practice include AI and data analytics, cybersecurity, digital ethics, aerospace and engineering education, and technology management.')
 
     if filename.startswith('kyungsim-lee'):
-        # Add the owner-confirmed LinkedIn profile to the visible profile links.
-        github_link = '<a href="https://github.com/chloeisLovely" target="_blank" rel="noopener noreferrer">GitHub</a>'
-        linkedin_link = '<a href="' + linkedin_url + '" target="_blank" rel="noopener noreferrer">LinkedIn</a>'
-        assert github_link in doc, filename + ': profile footer anchor missing'
-        doc = doc.replace(github_link, github_link + ' · ' + linkedin_link, 1)
         # Preserve existing independent references and the shared Person identifier.
         def enrich_profile(match):
             data = json.loads(match.group(1))
@@ -132,7 +122,6 @@ for filename, (title, description) in meta_specs.items():
             entity['jobTitle'] = profile_roles_en if lang == 'en' else profile_roles
             entity['description'] = description
             entity['knowsAbout'] = topics
-            entity['sameAs'] = list(dict.fromkeys(entity.get('sameAs', []) + [linkedin_url]))
             entity['worksFor'] = [{'@id': iflab_id}, {'@id': nolco_id}]
             entity['affiliation'] = {'@type': 'Organization', 'name': 'Code Club Korea' if lang == 'en' else '코드클럽한국위원회'}
             data['name'] = title
@@ -193,11 +182,7 @@ for filename in meta_specs:
     assert '<link rel="canonical" href="' + expected + '">' in doc, filename + ': canonical mismatch'
     assert not re.search(r'<meta[^>]*name="robots"[^>]*noindex', doc, flags=re.I), filename + ': unexpectedly noindex'
     for match in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', doc, re.S):
-        data = json.loads(match.group(1))
-        if filename.startswith('kyungsim-lee') and data.get('@type') == 'ProfilePage':
-            assert linkedin_url in data['mainEntity']['sameAs'], filename + ': LinkedIn sameAs missing'
-    if filename == 'index.html' or filename.startswith('kyungsim-lee'):
-        assert 'href="' + linkedin_url + '"' in doc, filename + ': LinkedIn link missing'
+        json.loads(match.group(1))
 assert 'naver-site-verification' in (output / 'index.html').read_text(encoding='utf-8'), 'Naver verification tag missing'
 assert all(item.text and item.text.startswith(base + '/') for item in tree.getroot().findall('s:url/s:loc', ns)), 'Noncanonical sitemap URL'
 assert len(tree.getroot().findall('s:url', ns)) == len(meta_specs), 'Unexpected sitemap page count'
