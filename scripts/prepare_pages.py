@@ -360,3 +360,122 @@ if base == 'https://iflabnext.com':
     for filename in list(meta_specs) + ['privacy.html']:
         assert '/assets/analytics-consent.js' in (output / filename).read_text(encoding='utf-8')
     print('PASS: consent-gated GA4 assets and privacy notice prepared; live measurement requires browser verification')
+
+
+# Curated public AI reference documents. Never derive these from raw HTML,
+# repository contents, private profiles, downloadable course materials or logs.
+# Only manually reviewed, minimal summaries and official public page links.
+if base == 'https://iflabnext.com':
+    ai_notice = (
+        '공개 소개용 요약입니다. 자세한 내용은 연결된 공식 웹페이지를 참고하세요. '
+        '기관 활동은 제휴·후원·보증을 의미하지 않습니다.\n'
+        'Public reference summary only. Consult the linked official pages for context. '
+        'Professional activities do not imply institutional endorsement or partnership.\n'
+        'Content-use preferences: search=yes, ai-input=yes, ai-train=no. '
+        'These preferences do not grant permission to reproduce or redistribute protected materials.\n'
+    )
+    ai_about = '''# 이경심 | Kyungsim Lee · Chloe Lee
+
+이경심은 IF LAB(ASNM) 및 NOLCO의 대표이며 코드클럽한국위원회 융합·AI 분과장입니다.
+AI·데이터 교육, 업무자동화, 정보보안·디지털 윤리, 항공우주·공학 융합교육과 기술경영을 연결하는 활동을 합니다.
+
+Kyungsim (Chloe) Lee leads IF LAB (ASNM) and NOLCO and serves as Head of the AI Convergence Division at Code Club Korea.
+Her fields of practice include applied AI, data analytics, cybersecurity, digital ethics, aerospace and engineering education, and technology management.
+
+## Official profiles
+- [한국어 공식 프로필](https://iflabnext.com/kyungsim-lee.html)
+- [English official profile](https://iflabnext.com/kyungsim-lee-en.html)
+'''
+    ai_services = '''# IF LAB | Services
+
+IF LAB은 AI·데이터·공학·교육과 비즈니스를 연결하여 사람과 조직의 성장을 돕는 브랜드입니다.
+
+## 공개 전문 분야
+- 생성형 AI 및 조직의 AI 전환(AX) 교육
+- 데이터 분석·시각화와 의사결정 지원
+- 업무자동화 및 교육과정 설계
+- 항공우주·공학·기업가정신 융합교육
+
+IF LAB offers applied AI and data education, workplace automation, learning experience design, and interdisciplinary science, engineering and entrepreneurship education.
+Engagement scope is determined through consultation.
+
+- [공식 서비스 안내 | Services](https://iflabnext.com/services.html)
+'''
+    ai_asnm = '''# ASNM | Adaptive Startup Navigation Model
+
+ASNM은 창업을 고민하는 사람이 기회와 아이디어를 탐색하고 의사결정을 검토하도록 돕는 IF LAB의 AI 기반 프로젝트입니다.
+현재 의사결정 지원 MVP·프로토타입이며 창업 성공, 투자 성과 또는 심리 진단을 보장하지 않습니다.
+
+ASNM is an evolving AI-supported startup decision-making prototype associated with IF LAB. It supports exploration and reflection; it does not guarantee business or investment outcomes or provide validated psychological diagnoses.
+
+- [공식 프로젝트 소개 | Project overview](https://iflabnext.com/asnm.html)
+'''
+    ai_nolco = '''# NOLCO | 놀코
+
+NOLCO는 청소년과 지역사회의 AI·SW 융합교육 기회를 넓히고 사회적 가치를 실천하는 비영리 교육 활동입니다.
+IF LAB과 사람 중심의 가치를 공유하며, 두 브랜드가 동일한 법적 조직이라는 의미는 아닙니다.
+
+NOLCO promotes access to interdisciplinary AI and software learning and community-centered educational experiences.
+It shares a human-centered philosophy with IF LAB; this does not imply that both are the same legal entity.
+
+- [공식 활동 소개 | Social impact](https://iflabnext.com/impact.html)
+'''
+    ai_index = '''# IF LAB
+
+> Official public reference for IF LAB, NOLCO, ASNM and Kyungsim (Chloe) Lee. AI, data, education, technology, entrepreneurship and social impact.
+
+IF LAB connects practical technology, learning and business. This directory provides short bilingual summaries and links to the official public website, not full copies of its materials.
+
+## Official pages
+- [IF LAB homepage](https://iflabnext.com/): Brand overview.
+- [이경심 공식 프로필](https://iflabnext.com/kyungsim-lee.html): Korean professional profile and public references.
+- [Kyungsim (Chloe) Lee](https://iflabnext.com/kyungsim-lee-en.html): English professional profile.
+- [Services](https://iflabnext.com/services.html): Public service categories.
+- [ASNM](https://iflabnext.com/asnm.html): Startup decision-support prototype.
+- [NOLCO](https://iflabnext.com/impact.html): Education and social impact.
+- [Resources](https://iflabnext.com/resources.html): Public resource catalog; respect the stated usage terms.
+
+## Optional
+- [Concise bilingual reference](https://iflabnext.com/llms-full.txt): Curated overview, not a full-site export.
+- [About](https://iflabnext.com/about.md): Professional identity.
+- [Services summary](https://iflabnext.com/services.md): Public service categories.
+- [ASNM summary](https://iflabnext.com/asnm.md): Public project scope.
+- [NOLCO summary](https://iflabnext.com/nolco.md): Public educational mission.
+'''
+    ai_full = (
+        '# IF LAB | Curated public reference\n\n'
+        'This is a limited bilingual summary, not a full website export.\n\n'
+        + ai_about + '\n' + ai_services + '\n' + ai_asnm + '\n' + ai_nolco
+        + '\n## Official home and resource catalog\n'
+        '- [IF LAB](https://iflabnext.com/)\n'
+        '- [Resources](https://iflabnext.com/resources.html)\n'
+    )
+    ai_docs = {
+        'llms.txt': ai_index,
+        'llms-full.txt': ai_full,
+        'about.md': ai_about,
+        'services.md': ai_services,
+        'asnm.md': ai_asnm,
+        'nolco.md': ai_nolco,
+    }
+    allowed_paths = {
+        '/', '/kyungsim-lee.html', '/kyungsim-lee-en.html', '/services.html',
+        '/asnm.html', '/impact.html', '/resources.html', '/llms-full.txt',
+        '/about.md', '/services.md', '/asnm.md', '/nolco.md',
+    }
+    for filename, content in ai_docs.items():
+        content = content.rstrip() + '\n\n---\n\n' + ai_notice
+        # Defense-in-depth checks for common accidental disclosure patterns;
+        # the primary protection is the manually curated text above.
+        assert len(content) < 8000, filename + ': excessive reference content'
+        assert not re.search(r'[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}', content), filename + ': email detected'
+        assert not re.search(r'\b(?:\+?82[- ]?)?0?10[- ]?\d{4}[- ]?\d{4}\b', content), filename + ': phone detected'
+        assert not re.search(r'\b[0-9a-f]{32,}\b|\bG-[A-Z0-9]{8,}\b', content, re.I), filename + ': identifier detected'
+        for href in re.findall(r'https?://[^\s)]+', content):
+            parsed = urlparse(href)
+            assert parsed.scheme == 'https' and parsed.netloc == 'iflabnext.com' and parsed.path in allowed_paths and not parsed.query and not parsed.fragment, filename + ': unapproved link'
+        (output / filename).write_text(content, encoding='utf-8')
+    for path in allowed_paths:
+        local = output / ('index.html' if path == '/' else path.lstrip('/'))
+        assert local.is_file(), 'Missing approved reference target: ' + path
+    print('PASS: six curated public AI reference files; allowlisted links and disclosure checks')
