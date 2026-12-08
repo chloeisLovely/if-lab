@@ -28,20 +28,21 @@ LINKEDIN = re.compile(r'https?://(?:www\.)?linkedin\.com/in/', re.I)
 blocked = 0
 warnings = 0
 
+# Public logs include only aggregate counts, never filenames or finding values.
+finding_counts = {}
+
 def report(level, scope, path, kind, count=1):
     global blocked, warnings
-    # Avoid printing a path if it itself looks like personal contact information.
-    name = EMAIL.sub('[redacted]', str(path))
-    name = PHONE.sub('[redacted]', name)
-    name = RRN.sub('[redacted]', name)
-    name = re.sub(r'[\r\n\x00-\x1f]', '?', name)
-    for regex in SECRETS.values():
-        name = re.sub(regex, '[redacted]', name)
     if level == 'BLOCK':
         blocked += 1
     else:
         warnings += 1
-    print(f'{level} [{scope}] {name}: {kind} ({count})')
+    key = (level, scope, kind)
+    finding_counts[key] = finding_counts.get(key, 0) + 1
+
+def print_findings():
+    for (level, scope, kind), total in sorted(finding_counts.items()):
+        print(f'{level} [{scope}] {kind}: {total} finding(s)')
 
 def git(*args):
     return subprocess.check_output(['git', *args], cwd=ROOT)
@@ -144,6 +145,7 @@ def main():
     for p in published:
         read_file(p, 'public', p.relative_to(SITE).as_posix())
     history_scan()
+    print_findings()
     print(f'Audit summary: {len(tracked)} tracked files; {len(published)} deployment files; {blocked} blocking findings; {warnings} review warnings.')
     print('This is a pattern-based audit, not a comprehensive security certification. No finding values are printed.')
     return 1 if blocked else 0
