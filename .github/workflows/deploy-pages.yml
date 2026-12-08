@@ -33,6 +33,8 @@ jobs:
           node scripts/test_interactions.cjs
       - name: Prepare GitHub Pages artifact
         run: python scripts/prepare_pages.py
+      - name: Prepare public IndexNow key
+        run: python scripts/indexnow.py prepare
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
@@ -55,3 +57,19 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  indexnow:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Notify IndexNow of changed public URLs
+        env:
+          INDEXNOW_BEFORE: ${{ github.event.before }}
+        run: python scripts/indexnow.py notify
