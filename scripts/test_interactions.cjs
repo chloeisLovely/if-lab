@@ -38,7 +38,7 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/../dist/assets/site.js','utf8'),c
  await nodes['#copy-inquiry'].events.click();assert.match(copied,/기관 \/ 소속: 기관 A/);assert.doesNotMatch(copied,/참여 인원/);
  serviceLink.events.click();assert.equal(nodes['#participants'].disabled,false);
  let prevented=false;form.events.submit({preventDefault(){prevented=true;}});assert.equal(prevented,true);
- assert.match(location.href,/^mailto:chloehappylee@gmail.com\?subject=/);
+ assert.match(location.href,/^mailto:contact@iflabnext.com\?subject=/);
  const body=new URLSearchParams(location.href.split('?')[1]).get('body');
  assert.match(body,/담당자 성함: 담당자/);assert.match(body,/참여 인원: 30/);assert.match(body,/프로젝트 이야기: 교육 협업 문의입니다/);
  const prior=location.href;validity=false;nodes['#message'].value='';form.events.submit({preventDefault(){}});assert.equal(location.href,prior);assert.match(nodes['#form-status'].textContent,/필수 항목/);

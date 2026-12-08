@@ -177,12 +177,7 @@ for filename, (title, description) in meta_specs.items():
         doc = add_jsonld(doc, graph)
     page.write_text(doc, encoding='utf-8')
 
-# Route public web enquiries to the newly verified brand inbox.
-for page in output.glob('*.html'):
-    doc = page.read_text(encoding='utf-8')
-    page.write_text(doc.replace('chloehappylee@gmail.com', 'contact@iflabnext.com'), encoding='utf-8')
 js = output / 'assets' / 'site.js'
-js.write_text(js.read_text(encoding='utf-8').replace('chloehappylee@gmail.com', 'contact@iflabnext.com'), encoding='utf-8')
 
 # Refresh the profile modification dates in the published sitemap only.
 tree = ET.parse(sitemap)

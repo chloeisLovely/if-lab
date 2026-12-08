@@ -74,5 +74,5 @@
 
 ---
 IF LAB · Innovation for People  
-문의: chloehappylee@gmail.com  
+문의: contact@iflabnext.com  
 개인 학습·기관 내부 비상업적 사용 가능. 재판매·무단 재배포는 별도 협의.

@@ -69,7 +69,7 @@
     if (!valid()) return;
     const body = collect();
     try {
-      await navigator.clipboard.writeText(body); status.textContent = '내용을 복사했습니다. chloehappylee@gmail.com 앞으로 이메일에 붙여 넣어 보내 주세요.';
+      await navigator.clipboard.writeText(body); status.textContent = '내용을 복사했습니다. contact@iflabnext.com 앞으로 이메일에 붙여 넣어 보내 주세요.';
     } catch {
       let fallback = $('#copy-fallback');
       if (!fallback) { fallback = document.createElement('textarea'); fallback.id = 'copy-fallback'; fallback.readOnly = true; fallback.setAttribute('aria-label','복사할 문의 내용'); fallback.style.cssText = 'width:100%;min-height:180px;font-size:14px;margin-top:15px'; $('#copy-inquiry').after(fallback); }
@@ -79,7 +79,7 @@
   form.addEventListener('submit', e => {
     e.preventDefault(); if (!valid()) return;
     const subject = `[IF LAB 협업 문의] ${service.value} / ${$('#organization').value}`;
-    const mailto = `mailto:chloehappylee@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(collect())}`;
+    const mailto = `mailto:contact@iflabnext.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(collect())}`;
     status.textContent = '이메일 앱에서 초안을 확인하고 보내기를 눌러 주세요. 열리지 않거나 내용이 잘리면 아래의 문의 내용 복사를 이용하세요.';
     window.location.href = mailto;
   });
