@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
-parser.add_argument('--base-url', default='https://chloeislovely.github.io/if-lab')
+parser.add_argument('--base-url', default='https://iflabnext.com')
 args = parser.parse_args()
 base = args.base_url.rstrip('/')
 url = urlparse(base)
