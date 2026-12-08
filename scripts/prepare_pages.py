@@ -28,7 +28,28 @@ for page in output.glob('*.html'):
     page.write_text(body, encoding='utf-8')
 sitemap = output / 'sitemap.xml'
 sitemap.write_text(sitemap.read_text().replace(old, base), encoding='utf-8')
-(output / 'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: ' + base + '/sitemap.xml\n', encoding='utf-8')
+# Public crawl preferences: search and AI answers allowed, model training restricted.
+robots_policy = (
+    '# Content usage preferences: search indexing and AI answers are permitted;\n'
+    '# model training is not permitted. These are voluntary crawler directives.\n'
+    'User-agent: *\n'
+    'Content-Signal: search=yes, ai-input=yes, ai-train=no\n'
+    'Allow: /\n\n'
+    'User-agent: GPTBot\n'
+    'Disallow: /\n\n'
+    'User-agent: ClaudeBot\n'
+    'Disallow: /\n\n'
+    'Sitemap: ' + base + '/sitemap.xml\n'
+)
+(output / 'robots.txt').write_text(robots_policy, encoding='utf-8')
+from urllib.robotparser import RobotFileParser
+robots_check = RobotFileParser()
+robots_check.parse(robots_policy.splitlines())
+for crawler in ('Googlebot', 'Bingbot', 'Yeti', 'OAI-SearchBot', 'PerplexityBot', 'Claude-SearchBot', 'Claude-User'):
+    assert robots_check.can_fetch(crawler, base + '/'), 'Unexpected search crawler restriction: ' + crawler
+for crawler in ('GPTBot', 'ClaudeBot'):
+    assert not robots_check.can_fetch(crawler, base + '/'), 'Training crawler preference missing: ' + crawler
+print('PASS: Content Signals and search/training crawler rules validated')
 (output / '.nojekyll').touch()
 # _headers belongs to a different host, not to GitHub Pages.
 (output / '_headers').unlink(missing_ok=True)
