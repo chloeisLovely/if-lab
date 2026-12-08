@@ -1,0 +1,29 @@
+name: One-time public PDF privacy repair
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/privacy-pdf-repair.yml'
+permissions:
+  contents: read
+jobs:
+  repair:
+    if: github.event.head_commit.message == 'Run scoped one-time PDF privacy repair'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned PDF editor
+        run: python -m pip install --only-binary=:all: PyMuPDF==1.26.7
+      - name: Sanitize four approved PDF files
+        run: python scripts/repair_public_pdfs.py
+      - name: Commit only the four approved PDF files
+        run: |
+          git add -- dist/resources/ai-workflow-kit.pdf dist/resources/data-decision-starter.pdf dist/resources/if-lab-introduction.pdf dist/resources/idea-validation-canvas.pdf
+          if git diff --cached --quiet; then echo 'No PDF changes required'; exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Replace legacy personal contact in four public PDFs'
+          git push origin HEAD:main
