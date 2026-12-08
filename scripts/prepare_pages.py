@@ -188,3 +188,154 @@ assert all(item.text and item.text.startswith(base + '/') for item in tree.getro
 assert len(tree.getroot().findall('s:url', ns)) == len(meta_specs), 'Unexpected sitemap page count'
 assert 'contact@iflabnext.com' in js.read_text(encoding='utf-8')
 print('PASS: public SEO, canonical URLs, sitemap, JSON-LD, Naver verification and contact route validated')
+
+
+# Optional, consent-gated analytics on the official public domain only.
+if base == 'https://iflabnext.com':
+    analytics_js = r"""
+(() => {
+  'use strict';
+  const id = 'G-ZMDVMTP0KH';
+  const key = 'iflab_analytics_consent_v1';
+  const en = document.documentElement.lang.startsWith('en');
+  const t = (ko, english) => en ? english : ko;
+  const pages = new Set(['/', '/index.html', '/services.html', '/asnm.html', '/impact.html', '/resources.html', '/kyungsim-lee.html', '/kyungsim-lee-en.html', '/privacy.html']);
+  if (location.origin !== 'https://iflabnext.com' || !pages.has(location.pathname)) return;
+  let choice = null, started = false;
+  try { choice = localStorage.getItem(key); } catch (_) {}
+  const remember = value => { choice = value; try { localStorage.setItem(key, value); } catch (_) {} };
+  const disable = 'ga-disable-' + id;
+  window[disable] = choice !== 'granted';
+  const denied = {analytics_storage:'denied', ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied'};
+  const canonical = p => p === '/index.html' ? '/' : p;
+  let referrer = '';
+  try {
+    if (document.referrer) {
+      const u = new URL(document.referrer);
+      if (u.protocol === 'https:' || u.protocol === 'http:') referrer = u.origin + (u.origin === location.origin && pages.has(u.pathname) ? canonical(u.pathname) : '/');
+    }
+  } catch (_) {}
+  const pageInfo = {page_location: location.origin + canonical(location.pathname), page_referrer: referrer};
+  function gtag(){ window.dataLayer.push(arguments); }
+  function start(){
+    if (started || choice !== 'granted') return;
+    started = true;
+    window[disable] = false;
+    window.dataLayer = window.dataLayer || [];
+    gtag('consent','default',denied);
+    gtag('consent','update',{...denied,analytics_storage:'granted'});
+    gtag('js',new Date());
+    gtag('set',pageInfo);
+    gtag('config',id,{...pageInfo,send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
+    gtag('event','page_view',pageInfo);
+    const tag = document.createElement('script');
+    tag.async = true;
+    tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+    document.head.append(tag);
+  }
+  function event(name, params = {}){
+    if (started && choice === 'granted') gtag('event',name,{...pageInfo,...params});
+  }
+  function clearCookies(){
+    for (const entry of document.cookie.split(';')){
+      const name = entry.split('=')[0].trim();
+      if (!/^_ga(?:_|$)/.test(name)) continue;
+      for (const domain of ['', '; domain=' + location.hostname, '; domain=.iflabnext.com']){
+        document.cookie = name + '=; Max-Age=0; path=/' + domain + '; Secure; SameSite=Lax';
+      }
+    }
+  }
+  const panel = document.createElement('section');
+  panel.id='iflab-analytics-panel';
+  panel.setAttribute('aria-label',t('방문 통계 설정','Analytics preferences'));
+  panel.className='iflab-analytics-panel';
+  panel.hidden = true;
+  const heading = document.createElement('strong');
+  heading.textContent=t('방문 통계 설정','Analytics preferences');
+  const desc = document.createElement('p');
+  desc.textContent=t('동의하시면 Google Analytics로 방문 통계와 콘텐츠 이용을 분석합니다. 거부해도 모든 홈페이지 기능을 이용할 수 있습니다.','With your consent, Google Analytics measures visits and content use. Declining does not limit site features.');
+  const privacy = document.createElement('a');
+  privacy.href='/privacy.html';
+  privacy.textContent=t('개인정보 처리 안내','Privacy notice (Korean)');
+  const controls=document.createElement('div');
+  controls.className='iflab-analytics-controls';
+  function button(label,action){ const b=document.createElement('button'); b.type='button'; b.textContent=label; b.addEventListener('click',action); return b; }
+  const settings=button(t('방문 통계 설정','Analytics preferences'),()=>{panel.hidden=!panel.hidden;settings.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden) decline.focus();});
+  settings.className='iflab-analytics-settings';
+  settings.setAttribute('aria-controls',panel.id);
+  const close=()=>{panel.hidden=true;settings.setAttribute('aria-expanded','false');settings.focus();};
+  const accept=button(t('동의','Accept'),()=>{remember('granted');close();start();});
+  const decline=button(t('거부','Decline'),()=>{
+    const wasStarted=started;
+    remember('denied');window[disable]=true;
+    clearCookies();close();
+    if(wasStarted) location.reload();
+  });
+  controls.append(decline,accept);
+  panel.append(heading,desc,privacy,controls);
+  document.body.append(panel);
+  const footer=document.querySelector('footer');
+  (footer || document.body).append(settings);
+  if (choice==='granted') start();
+  else if(choice!=='denied') panel.hidden=false;
+  settings.setAttribute('aria-expanded',String(!panel.hidden));
+  // Only fixed event names and allowlisted file identifiers are sent by this code.
+  const files=new Set(['if-lab-introduction.pdf','ai-workflow-kit.pdf','data-decision-starter.pdf','idea-validation-canvas.pdf','if-lab-introduction.md','ai-workflow-kit.md','data-decision-starter.md','idea-validation-canvas.md']);
+  document.addEventListener('click', e=>{
+    const a=e.target.closest && e.target.closest('a[href]');
+    if(!a) return;
+    const href=a.getAttribute('href') || '';
+    if(/^mailto:/i.test(href)){event('contact_click');return;}
+    try {
+      const u=new URL(href,location.href);
+      const file=u.pathname.split('/').pop();
+      if(u.origin===location.origin && u.pathname.startsWith('/resources/') && files.has(file)) event('resource_download_click',{file_name:file});
+      else if(u.origin==='https://chloeislovely.github.io' && u.pathname.startsWith('/adaptive-startup-navigation/')) event('asnm_click');
+    } catch (_) {}
+  });
+  document.addEventListener('iflab-inquiry-draft',()=>event('inquiry_draft'));
+  let scrolled=false;
+  window.addEventListener('scroll',()=>{
+    if(choice!=='granted'||scrolled)return;
+    const h=document.documentElement.scrollHeight-window.innerHeight;
+    if(h>0 && window.scrollY/h>=0.9){scrolled=true;event('scroll_depth_90');}
+  },{passive:true});
+})();
+"""
+    analytics_css = """
+.iflab-analytics-panel{position:fixed;z-index:10000;right:16px;bottom:16px;width:min(360px,calc(100vw - 32px));box-sizing:border-box;background:#fff;color:#20252c;border:1px solid #cdd2d9;border-radius:12px;padding:18px;box-shadow:0 4px 24px #0002;font:14px/1.5 system-ui,sans-serif}
+.iflab-analytics-panel[hidden]{display:none!important}
+.iflab-analytics-panel p{margin:8px 0}
+.iflab-analytics-panel a{color:#174c8a;text-decoration:underline}
+.iflab-analytics-controls{display:flex;gap:8px;margin-top:12px}
+.iflab-analytics-controls button{flex:1;background:#fff;color:#14243b;border:1px solid #14243b;padding:9px;border-radius:6px;cursor:pointer;font:inherit}
+.iflab-analytics-settings{font:inherit;font-size:12px;cursor:pointer;background:transparent;color:inherit;border:1px solid currentColor;border-radius:5px;padding:5px 10px;margin:10px 16px}
+"""
+    (output / 'assets' / 'analytics-consent.js').write_text(analytics_js, encoding='utf-8')
+    (output / 'assets' / 'analytics-consent.css').write_text(analytics_css, encoding='utf-8')
+    for filename in list(meta_specs) + ['privacy.html']:
+        page = output / filename
+        doc = page.read_text(encoding='utf-8')
+        assert '</head>' in doc
+        doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/analytics-consent.css"><script defer src="/assets/analytics-consent.js"></script>\n</head>', 1)
+        if filename == 'privacy.html':
+            old_notice = '현재 사이트 소스에는 자체 광고 추적기, 사용자 행동 분석 도구, 별도 쿠키 설정 코드를 넣지 않았습니다.'
+            new_notice = ('방문자가 선택적으로 동의한 경우에만 Google Analytics 4를 로드하여 방문 페이지, 방문 경로, 참여 및 자료 다운로드·문의 버튼 클릭 등의 통계를 수집합니다. '
+                          '분석에는 쿠키 및 기기·브라우저 정보 등이 사용될 수 있으며 Google이 데이터를 처리합니다(국외 처리 가능). '
+                          '광고 개인화 및 Google Signals는 코드에서 비활성화합니다. 문의 양식의 이름, 이메일, 문의 본문은 자체 분석 이벤트로 전송하지 않습니다. '
+                          '페이지 하단의 방문 통계 설정에서 언제든 동의를 거부하거나 철회할 수 있으며, 거부해도 홈페이지 이용에 제한이 없습니다. '
+                          '동의 여부는 브라우저의 로컬 저장소에 기록됩니다. 철회 시 향후 분석을 중지하고 접근 가능한 GA 쿠키를 삭제하지만 이미 수집된 데이터가 자동 삭제되지는 않습니다. '
+                          'Google의 데이터 처리에 대해서는 <a href="https://policies.google.com/technologies/partner-sites?hl=ko">Google 안내</a>를 참고하세요.')
+            assert old_notice in doc, 'Privacy notice source changed'
+            doc = doc.replace(old_notice,new_notice,1)
+        page.write_text(doc, encoding='utf-8')
+    site_js = js.read_text(encoding='utf-8')
+    assert site_js.count('window.location.href = mailto;') == 1
+    js.write_text(site_js.replace('window.location.href = mailto;', "document.dispatchEvent(new Event('iflab-inquiry-draft'));\n    window.location.href = mailto;", 1), encoding='utf-8')
+    # Check the generated scripts in CI, not only the original preview sources.
+    import subprocess
+    for asset in [output / 'assets' / 'analytics-consent.js', js]:
+        subprocess.run(['node', '--check', str(asset)], check=True)
+    for filename in list(meta_specs) + ['privacy.html']:
+        assert '/assets/analytics-consent.js' in (output / filename).read_text(encoding='utf-8')
+    print('PASS: consent-gated GA4 assets and privacy notice prepared; live measurement requires browser verification')
