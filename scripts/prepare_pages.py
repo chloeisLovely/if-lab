@@ -67,11 +67,15 @@ website_id = base + '/#website'
 iflab_id = base + '/#iflab'
 nolco_id = base + '/impact.html#nolco'
 asnm_id = base + '/asnm.html#asnm'
+# Public website aliases, not a new legal entity or a brand rename.
+brand_aliases = ['IF LAB NEXT', 'iflabnext', 'iflabnext.com']
+brand_description = 'IF LAB은 이경심(Chloe Lee)이 이끄는 AI·데이터·기술·교육 융합 브랜드입니다. 공식 웹사이트는 iflabnext.com이며 IF LAB NEXT(iflabnext)는 이 사이트의 검색 식별명입니다.'
+brand_description_en = 'IF LAB is an applied AI, data, technology and education brand led by Kyungsim (Chloe) Lee in South Korea. IF LAB NEXT (iflabnext) identifies its official website, iflabnext.com.'
 profile_roles = ['IF LAB (ASNM) 대표', 'NOLCO 대표', '코드클럽한국위원회 융합·AI 분과장']
 profile_roles_en = ['Head of IF LAB (ASNM)', 'Head of NOLCO', 'Head of the AI Convergence Division, Code Club Korea']
 topics = ['Artificial Intelligence', 'Generative AI', 'Data Analytics', 'AI Transformation', 'AI Agents', 'Business Automation', 'Curriculum Design', 'Startup Simulation', 'Cybersecurity', 'Digital Ethics', 'Aerospace and Engineering Education', 'Technology Management']
 meta_specs = {
-    'index.html': ('이경심(Chloe Lee) | IF LAB · NOLCO 대표, AI·데이터 교육', '이경심(Kyungsim Lee, Chloe Lee)의 공식 홈페이지. IF LAB(ASNM)·NOLCO 대표, 코드클럽한국위원회 융합·AI 분과장. AI·데이터 교육, AX, 업무자동화 및 기술·창업 프로젝트.'),
+    'index.html': ('IF LAB | IF LAB NEXT 공식 홈페이지 · 이경심(Chloe Lee)', brand_description + ' AI·데이터 교육, AX, 업무자동화 및 기술·창업 프로젝트.'),
     'kyungsim-lee.html': ('이경심 (Kyungsim Lee · Chloe Lee) | IF LAB · NOLCO 대표', '이경심의 공식 한글 프로필. IF LAB(ASNM)·NOLCO 대표, 코드클럽한국위원회 융합·AI 분과장. AI·데이터 교육, 업무자동화, 정보보안·디지털 윤리, 항공우주 융합교육과 외부 활동 근거.'),
     'kyungsim-lee-en.html': ('Kyungsim Lee (Chloe Lee) | IF LAB & NOLCO | Official Profile', 'Official profile of Kyungsim (Chloe) Lee, head of IF LAB (ASNM) and NOLCO and AI Convergence Division head at Code Club Korea. Applied AI, data education, automation and technology entrepreneurship.'),
     'services.html': ('AI·데이터 교육, AX·업무자동화 및 융합교육 | IF LAB', '공공기관·기업·대학을 위한 생성형 AI, AI 에이전트, 데이터 분석, 업무자동화 및 항공우주·공학·비즈니스 융합교육과 커리큘럼 개발.'),
@@ -113,11 +117,29 @@ for filename, (title, description) in meta_specs.items():
         doc = set_meta(doc, key, name, value)
 
     if filename == 'index.html':
+        # Enrich the existing WebSite node, rather than creating a competing one.
+        def enrich_website(match):
+            data = json.loads(match.group(1))
+            if data.get('@type') != 'WebSite':
+                return match.group(0)
+            data.update({'@id': website_id, 'url': base + '/', 'name': 'IF LAB',
+                         'alternateName': brand_aliases, 'description': brand_description,
+                         'publisher': {'@id': iflab_id},
+                         'about': [{'@id': iflab_id}, {'@id': person_id}]})
+            return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace('<', '\\u003c') + '</script>'
+        doc = re.sub(r'<script type="application/ld\+json">(.*?)</script>', enrich_website, doc, flags=re.S)
+        # Use existing typography and FAQ components; no new styling or layout.
+        lead = '<p class="lead">IF LAB은 서로 다른 세계를 연결합니다.</p>'
+        assert lead in doc, 'Brand introduction source changed'
+        doc = doc.replace(lead, lead + '<p>' + html.escape(brand_description) + '</p>', 1)
         doc = doc.replace('Founder · Educator · AI &amp; Technology Innovator', 'IF LAB (ASNM) · NOLCO 대표 | 코드클럽한국위원회 융합·AI 분과장')
         # Extend the existing visible FAQ with concise, factual answers.
         faq = '<div class="faq-list">'
         if faq in doc:
             extra = (
+                '<details><summary>IF LAB NEXT 또는 iflabnext는 무엇인가요?</summary>'
+                '<p>' + html.escape(brand_description) + ' <a href="kyungsim-lee.html">이경심 공식 프로필</a> · '
+                '<a href="kyungsim-lee-en.html" hreflang="en">English profile</a></p></details>'
                 '<details><summary>이경심(Chloe Lee)은 어떤 일을 하나요?</summary>'
                 '<p>이경심(Kyungsim Lee, Chloe Lee)은 IF LAB(ASNM)과 NOLCO의 대표이자 코드클럽한국위원회 융합·AI 분과장입니다. '
                 'AI·데이터 교육, 업무자동화, 기술 기반 창업 프로젝트를 기획하고 운영합니다. '
@@ -134,6 +156,11 @@ for filename, (title, description) in meta_specs.items():
         doc = doc.replace('NOLCO leader, IF LAB brand creator, and an applied AI · data education strategist based in South Korea.', 'head of IF LAB (ASNM) and NOLCO, and head of the AI Convergence Division at Code Club Korea, based in South Korea. Her fields of practice include AI and data analytics, cybersecurity, digital ethics, aerospace and engineering education, and technology management.')
 
     if filename.startswith('kyungsim-lee'):
+        profile_lang_marker = '<p class="profile-lang">'
+        assert profile_lang_marker in doc, 'Profile language navigation source changed'
+        alias_intro = ('IF LAB 공식 웹사이트: ' if lang == 'ko' else 'Official IF LAB website: ')
+        doc = doc.replace(profile_lang_marker, '<p class="profile-lang">' + alias_intro +
+                          '<a href="' + base + '/">IF LAB NEXT (iflabnext)</a></p>' + profile_lang_marker, 1)
         # Preserve existing independent references and the shared Person identifier.
         def enrich_profile(match):
             data = json.loads(match.group(1))
@@ -141,14 +168,16 @@ for filename, (title, description) in meta_specs.items():
                 return match.group(0)
             entity = data['mainEntity']
             entity['jobTitle'] = profile_roles_en if lang == 'en' else profile_roles
-            entity['description'] = description
+            entity['description'] = description + (' IF LAB 공식 웹사이트: IF LAB NEXT (iflabnext.com).' if lang == 'ko' else ' Official IF LAB website: IF LAB NEXT (iflabnext.com).')
+            entity['@id'] = person_id
             entity['knowsAbout'] = topics
             entity['worksFor'] = [{'@id': iflab_id}, {'@id': nolco_id}]
             entity['affiliation'] = {'@type': 'Organization', 'name': 'Code Club Korea' if lang == 'en' else '코드클럽한국위원회'}
             data['name'] = title
             data['isPartOf'] = {'@id': website_id}
             data['description'] = description
-            data['dateModified'] = '2026-12-08'
+            data['dateModified'] = '2026-12-14'
+            data['inLanguage'] = lang
             return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace('<', '\\u003c') + '</script>'
         doc = re.sub(r'<script type="application/ld\+json">(.*?)</script>', enrich_profile, doc, flags=re.S)
     else:
@@ -166,7 +195,7 @@ for filename, (title, description) in meta_specs.items():
         graph = [node]
         if filename == 'index.html':
             graph += [
-                {'@type': 'Organization', '@id': iflab_id, 'name': 'IF LAB', 'url': base + '/', 'email': 'contact@iflabnext.com', 'description': 'AI·데이터 교육, 기술·비즈니스 프로젝트 브랜드'},
+                {'@type': 'Organization', '@id': iflab_id, 'name': 'IF LAB', 'alternateName': brand_aliases[:2], 'url': base + '/', 'email': 'contact@iflabnext.com', 'description': brand_description, 'slogan': 'INNOVATION FOR PEOPLE', 'subjectOf': {'@id': website_id}},
                 {'@type': 'Organization', '@id': nolco_id, 'name': 'NOLCO', 'alternateName': '놀코', 'url': base + '/impact.html', 'description': 'AI·SW 융합교육 및 사회적 가치 활동'},
                 {'@type': 'CreativeWork', '@id': asnm_id, 'name': 'ASNM', 'alternateName': 'Adaptive Startup Navigation Model', 'url': base + '/asnm.html', 'description': 'AI 기반 창업 의사결정 지원 프로토타입', 'creator': {'@id': iflab_id}},
             ]
@@ -185,10 +214,10 @@ ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
 ET.register_namespace('', ns['s'])
 for item in tree.getroot().findall('s:url', ns):
     loc = item.find('s:loc', ns)
-    if loc is not None and loc.text and loc.text.endswith(('/kyungsim-lee.html', '/kyungsim-lee-en.html')):
+    if loc is not None and loc.text in (base + '/', base + '/kyungsim-lee.html', base + '/kyungsim-lee-en.html'):
         modified = item.find('s:lastmod', ns)
         if modified is not None:
-            modified.text = '2026-12-08'
+            modified.text = '2026-12-14'
 tree.write(sitemap, encoding='utf-8', xml_declaration=True)
 
 # Fail the public deployment if the canonical/indexability/JSON-LD contract breaks.
@@ -371,6 +400,9 @@ if base == 'https://iflabnext.com':
     )
     ai_about = '''# 이경심 | Kyungsim Lee · Chloe Lee
 
+IF LAB NEXT (iflabnext)는 IF LAB 공식 웹사이트의 검색 식별명입니다.
+IF LAB NEXT (iflabnext) identifies the official IF LAB website.
+
 이경심은 IF LAB(ASNM) 및 NOLCO의 대표이며 코드클럽한국위원회 융합·AI 분과장입니다.
 AI·데이터 교육, 업무자동화, 정보보안·디지털 윤리, 항공우주·공학 융합교육과 기술경영을 연결하는 활동을 합니다.
 
@@ -415,7 +447,10 @@ It shares a human-centered philosophy with IF LAB; this does not imply that both
 
 - [공식 활동 소개 | Social impact](https://iflabnext.com/impact.html)
 '''
-    ai_index = '''# IF LAB
+    ai_index = '''# IF LAB — IF LAB NEXT (iflabnext)
+
+IF LAB은 공식 브랜드명이며 IF LAB NEXT와 iflabnext는 공식 웹사이트의 검색 식별명입니다.
+IF LAB is the official brand name; IF LAB NEXT and iflabnext identify its official website.
 
 > Official public reference for IF LAB, NOLCO, ASNM and Kyungsim (Chloe) Lee. AI, data, education, technology, entrepreneurship and social impact.
 
@@ -438,7 +473,7 @@ IF LAB connects practical technology, learning and business. This directory prov
 - [NOLCO summary](https://iflabnext.com/nolco.md): Public educational mission.
 '''
     ai_full = (
-        '# IF LAB | Curated public reference\n\n'
+        '# IF LAB | IF LAB NEXT (iflabnext) | Curated public reference\n\n'
         'This is a limited bilingual summary, not a full website export.\n\n'
         + ai_about + '\n' + ai_services + '\n' + ai_asnm + '\n' + ai_nolco
         + '\n## Official home and resource catalog\n'
@@ -474,3 +509,36 @@ IF LAB connects practical technology, learning and business. This directory prov
         local = output / ('index.html' if path == '/' else path.lstrip('/'))
         assert local.is_file(), 'Missing approved reference target: ' + path
     print('PASS: six curated public AI reference files; allowlisted links and disclosure checks')
+
+
+# Entity consistency checks use only the generated public HTML and approved names.
+home_doc = (output / 'index.html').read_text(encoding='utf-8')
+home_nodes = []
+for match in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', home_doc, re.S):
+    obj = json.loads(match.group(1))
+    home_nodes.extend(obj.get('@graph', [obj]))
+sites = [node for node in home_nodes if node.get('@type') == 'WebSite']
+assert len(sites) == 1, 'Expected one WebSite identity'
+assert sites[0]['name'] == 'IF LAB' and sites[0]['alternateName'] == brand_aliases
+assert sites[0]['@id'] == website_id and sites[0]['url'] == base + '/'
+assert sites[0]['publisher']['@id'] == iflab_id
+orgs = [node for node in home_nodes if node.get('@id') == iflab_id]
+assert len(orgs) == 1 and orgs[0]['name'] == 'IF LAB'
+assert orgs[0]['alternateName'] == brand_aliases[:2]
+assert html.escape(brand_description) in home_doc and 'IF LAB NEXT 또는 iflabnext는 무엇인가요?' in home_doc
+for name, lang in [('kyungsim-lee.html', 'ko'), ('kyungsim-lee-en.html', 'en')]:
+    doc = (output / name).read_text(encoding='utf-8')
+    assert '<html lang="' + lang + '">' in doc
+    for alternate, target in [('ko', '/kyungsim-lee.html'), ('en', '/kyungsim-lee-en.html'), ('x-default', '/kyungsim-lee.html')]:
+        assert '<link rel="alternate" hreflang="' + alternate + '" href="' + base + target + '">' in doc, 'Profile language link mismatch'
+    profiles = [json.loads(m.group(1)) for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', doc, re.S)]
+    profiles = [p for p in profiles if p.get('@type') == 'ProfilePage']
+    assert len(profiles) == 1 and profiles[0]['mainEntity']['@id'] == person_id
+    assert profiles[0]['inLanguage'] == lang and {'@id': iflab_id} in profiles[0]['mainEntity']['worksFor']
+    assert 'IF LAB NEXT (iflabnext)' in doc
+if base == 'https://iflabnext.com':
+    for name in ['llms.txt', 'llms-full.txt', 'about.md']:
+        content = (output / name).read_text(encoding='utf-8')
+        assert 'IF LAB NEXT' in content and 'iflabnext' in content
+        assert 'search=yes, ai-input=yes, ai-train=no' in content
+print('PASS: Entity SEO site aliases, single WebSite identity, organization, profile hreflang and AI summaries validated')
