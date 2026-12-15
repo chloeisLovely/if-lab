@@ -33,6 +33,7 @@ jobs:
         run: |
           node --check dist/assets/site.js
           node scripts/test_interactions.cjs
+          node scripts/test_interactions.cjs --en
           node scripts/test_inquiry_worker.mjs
       - name: Prepare GitHub Pages artifact
         run: python scripts/prepare_pages.py

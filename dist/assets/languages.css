@@ -1,0 +1,24 @@
+/* Language switch, matched to IF LAB's existing palette and navigation. */
+.language-switch{display:inline-flex;align-items:center;justify-content:center;min-width:38px;min-height:38px;padding:0 8px;border:1px solid #cfc6c8;border-radius:5px;color:#33263b;font:700 12px Manrope,Arial,sans-serif;letter-spacing:.5px;flex-shrink:0;text-decoration:none}
+.language-switch:hover,.language-switch:focus-visible{border-color:#96533c;color:#96533c}
+html[lang=en] .hero h1{font-size:clamp(44px,5.6vw,82px);letter-spacing:-.045em;line-height:1.12;word-break:normal;overflow-wrap:normal}
+html[lang=en] .section-display,html[lang=en] .project-title,html[lang=en] .contact-copy h2,html[lang=en] .inner-hero h1{letter-spacing:-.035em;line-height:1.2;word-break:normal}
+html[lang=en] .contact-copy h2{font-size:clamp(38px,4.8vw,63px)}
+html[lang=en] .case-card h3,html[lang=en] .service-card h3,html[lang=en] .brand-panel h3,html[lang=en] .resource-card h3{overflow-wrap:break-word}
+html[lang=en] .nav-desktop{gap:clamp(10px,1.3vw,24px)}
+html[lang=en] .nav-desktop a,html[lang=en] .nav-contact{white-space:nowrap}
+html[lang=en] .nav-container{gap:15px}
+@media(max-width:1100px){
+ html[lang=en] .nav-desktop,html[lang=en] .nav-contact{display:none}
+ html[lang=en] .nav-container{height:70px;gap:12px}
+ html[lang=en] .language-switch{margin-left:auto}
+ html[lang=en] .menu-toggle{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;border:1px solid #d9d2d2;border-radius:50%;width:40px;height:40px;background:transparent;flex-shrink:0}
+ html[lang=en] .menu-toggle span{width:16px;height:2px;background:#32283c;transition:transform .2s}
+ html[lang=en] .menu-toggle[aria-expanded=true] span:first-child{transform:translateY(4px) rotate(45deg)}
+ html[lang=en] .menu-toggle[aria-expanded=true] span:last-child{transform:translateY(-4px) rotate(-45deg)}
+ html[lang=en] .nav-mobile{display:flex;flex-direction:column;gap:0;background:#faf7f1;padding:6px 21px 20px;border-top:1px solid #ddd4d0;box-shadow:0 15px 20px #241a2b11}
+ html[lang=en] .nav-mobile[hidden]{display:none}
+ html[lang=en] .nav-mobile a{padding:15px 6px;font-size:14px;border-bottom:1px solid #e8e2dc}
+}
+@media(max-width:780px){.language-switch{margin-left:auto}.nav-container{gap:10px}}
+@media(max-width:480px){html[lang=en] .hero h1{font-size:clamp(39px,10vw,52px)}html[lang=en] .hero h1,html[lang=en] .section-display{overflow-wrap:break-word}html[lang=en] .contact-copy h2{font-size:38px}.language-switch{min-width:34px;min-height:34px;padding:0 6px}}

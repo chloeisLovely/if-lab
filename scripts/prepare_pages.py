@@ -82,6 +82,11 @@ meta_specs = {
     'asnm.html': ('ASNM | AI 기반 창업 의사결정 지원 프로젝트 | IF LAB', 'Adaptive Startup Navigation Model: 시장과 아이디어 탐색, 창업가 특성 및 사업 위험을 검토하는 AI 기반 창업 내비게이션 MVP·프로토타입.'),
     'impact.html': ('NOLCO(놀코) | AI·SW 융합교육 및 사회적 가치 | IF LAB', 'NOLCO의 AI·SW 융합교육과 지역사회·미래세대 교육 기회 확대 활동. 프로젝트 기반 학습과 기술을 통한 사회적 가치.'),
     'resources.html': ('AI·데이터·창업 실무 무료 자료 | IF LAB Resources', 'AI 업무 혁신 체크리스트, 데이터 기반 의사결정 스타터, 창업 아이디어 검증 캔버스 및 IF LAB 소개서를 PDF와 Markdown으로 제공하는 무료 자료실.'),
+    'en.html': ('IF LAB | Applied AI, Data, Technology & Education | Chloe Lee', brand_description_en + ' Discover AI transformation, automation, education, technology entrepreneurship, and collaboration.'),
+    'services-en.html': ('AI Training, Data Analytics & Learning Design | IF LAB', 'Tailored practical AI and AX training, data analysis, automation, learning and curriculum design, aerospace and engineering education.'),
+    'asnm-en.html': ('ASNM | AI-Powered Startup Decision Support | IF LAB', 'Explore Adaptive Startup Navigation Model, a startup opportunity discovery and decision-support MVP.'),
+    'impact-en.html': ('NOLCO | Technology Education & Social Impact | IF LAB', 'NOLCO expands software and AI learning opportunities for communities and future generations.'),
+    'resources-en.html': ('Free AI, Data & Startup Resources | IF LAB', 'Explore the IF LAB resource library, with Korean PDF and Markdown templates for AI workflows, data-driven decisions and startup idea validation.'),
 }
 def set_meta(doc, key, name, value):
     pattern = r'<meta\b[^>]*\b' + key + r'="' + re.escape(name) + r'"[^>]*>'
@@ -97,7 +102,7 @@ def add_jsonld(doc, graph):
 for filename, (title, description) in meta_specs.items():
     page = output / filename
     doc = page.read_text(encoding='utf-8')
-    lang = 'en' if filename == 'kyungsim-lee-en.html' else 'ko'
+    lang = 'en' if filename == 'en.html' or filename.endswith('-en.html') else 'ko'
     page_url = base + ('/' if filename == 'index.html' else '/' + filename)
     doc = re.sub(r'<title>.*?</title>', lambda _: '<title>' + html.escape(title) + '</title>', doc, count=1, flags=re.S)
     for key, name, value in [
@@ -160,7 +165,7 @@ for filename, (title, description) in meta_specs.items():
         assert profile_lang_marker in doc, 'Profile language navigation source changed'
         alias_intro = ('IF LAB 공식 웹사이트: ' if lang == 'ko' else 'Official IF LAB website: ')
         doc = doc.replace(profile_lang_marker, '<p class="profile-lang">' + alias_intro +
-                          '<a href="' + base + '/">IF LAB NEXT (iflabnext)</a></p>' + profile_lang_marker, 1)
+                          '<a href="' + base + ('/en.html' if lang == 'en' else '/') + '">IF LAB NEXT (iflabnext)</a></p>' + profile_lang_marker, 1)
         # Preserve existing independent references and the shared Person identifier.
         def enrich_profile(match):
             data = json.loads(match.group(1))
@@ -181,14 +186,14 @@ for filename, (title, description) in meta_specs.items():
             return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace('<', '\\u003c') + '</script>'
         doc = re.sub(r'<script type="application/ld\+json">(.*?)</script>', enrich_profile, doc, flags=re.S)
     else:
-        kind = 'CollectionPage' if filename == 'resources.html' else ('AboutPage' if filename == 'impact.html' else 'WebPage')
+        kind = 'CollectionPage' if filename in ('resources.html','resources-en.html') else ('AboutPage' if filename in ('impact.html','impact-en.html') else 'WebPage')
         node = {'@type': kind, '@id': page_url + '#webpage', 'url': page_url, 'name': title,
                 'description': description, 'inLanguage': lang, 'isPartOf': {'@id': website_id}}
-        if filename == 'index.html':
+        if filename in ('index.html','en.html'):
             node['about'] = [{'@id': person_id}, {'@id': iflab_id}, {'@id': nolco_id}, {'@id': asnm_id}]
-        elif filename == 'asnm.html':
+        elif filename in ('asnm.html','asnm-en.html'):
             node['about'] = {'@id': asnm_id}
-        elif filename == 'impact.html':
+        elif filename in ('impact.html','impact-en.html'):
             node['about'] = {'@id': nolco_id}
         else:
             node['about'] = {'@id': iflab_id}
@@ -214,10 +219,10 @@ ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
 ET.register_namespace('', ns['s'])
 for item in tree.getroot().findall('s:url', ns):
     loc = item.find('s:loc', ns)
-    if loc is not None and loc.text in (base + '/', base + '/kyungsim-lee.html', base + '/kyungsim-lee-en.html'):
+    if loc is not None and loc.text in (base + '/', base + '/kyungsim-lee.html', base + '/kyungsim-lee-en.html', base + '/en.html', base + '/services-en.html', base + '/asnm-en.html', base + '/impact-en.html', base + '/resources-en.html'):
         modified = item.find('s:lastmod', ns)
         if modified is not None:
-            modified.text = '2026-12-14'
+            modified.text = '2026-12-16'
 tree.write(sitemap, encoding='utf-8', xml_declaration=True)
 
 # Fail the public deployment if the canonical/indexability/JSON-LD contract breaks.
@@ -233,7 +238,7 @@ assert all(item.text and item.text.startswith(base + '/') for item in tree.getro
 assert len(tree.getroot().findall('s:url', ns)) == len(meta_specs), 'Unexpected sitemap page count'
 assert 'contact@iflabnext.com' in js.read_text(encoding='utf-8')
 assert 'hello.asnm@gmail.com' in js.read_text(encoding='utf-8')
-for filename in ('index.html', 'asnm.html', 'kyungsim-lee.html', 'kyungsim-lee-en.html'):
+for filename in ('index.html', 'asnm.html', 'kyungsim-lee.html', 'kyungsim-lee-en.html', 'en.html', 'asnm-en.html'):
     doc = (output / filename).read_text(encoding='utf-8')
     assert 'https://asnm.iflabnext.com/' in doc, filename + ': official ASNM link missing'
     assert 'chloeislovely.github.io/adaptive-startup-navigation/' not in doc, filename + ': outdated ASNM link'
@@ -249,7 +254,7 @@ if base == 'https://iflabnext.com':
   const key = 'iflab_analytics_consent_v1';
   const en = document.documentElement.lang.startsWith('en');
   const t = (ko, english) => en ? english : ko;
-  const pages = new Set(['/', '/index.html', '/services.html', '/asnm.html', '/impact.html', '/resources.html', '/kyungsim-lee.html', '/kyungsim-lee-en.html', '/privacy.html']);
+  const pages = new Set(['/', '/index.html', '/services.html', '/asnm.html', '/impact.html', '/resources.html', '/kyungsim-lee.html', '/kyungsim-lee-en.html', '/privacy.html', '/en.html', '/services-en.html', '/asnm-en.html', '/impact-en.html', '/resources-en.html', '/privacy-en.html']);
   if (location.origin !== 'https://iflabnext.com' || !pages.has(location.pathname)) return;
   let choice = null, started = false;
   try { choice = localStorage.getItem(key); } catch (_) {}
@@ -305,8 +310,8 @@ if base == 'https://iflabnext.com':
   const desc = document.createElement('p');
   desc.textContent=t('동의하시면 Google Analytics로 방문 통계와 콘텐츠 이용을 분석합니다. 거부해도 모든 홈페이지 기능을 이용할 수 있습니다.','With your consent, Google Analytics measures visits and content use. Declining does not limit site features.');
   const privacy = document.createElement('a');
-  privacy.href='/privacy.html';
-  privacy.textContent=t('개인정보 처리 안내','Privacy notice (Korean)');
+  privacy.href=en ? '/privacy-en.html' : '/privacy.html';
+  privacy.textContent=t('개인정보 처리 안내','Privacy notice');
   const controls=document.createElement('div');
   controls.className='iflab-analytics-controls';
   function button(label,action){ const b=document.createElement('button'); b.type='button'; b.textContent=label; b.addEventListener('click',action); return b; }
@@ -363,7 +368,7 @@ if base == 'https://iflabnext.com':
 """
     (output / 'assets' / 'analytics-consent.js').write_text(analytics_js, encoding='utf-8')
     (output / 'assets' / 'analytics-consent.css').write_text(analytics_css, encoding='utf-8')
-    for filename in list(meta_specs) + ['privacy.html']:
+    for filename in list(meta_specs) + ['privacy.html','privacy-en.html']:
         page = output / filename
         doc = page.read_text(encoding='utf-8')
         assert '</head>' in doc
@@ -378,6 +383,16 @@ if base == 'https://iflabnext.com':
                           'Google의 데이터 처리에 대해서는 <a href="https://policies.google.com/technologies/partner-sites?hl=ko">Google 안내</a>를 참고하세요.')
             assert old_notice in doc, 'Privacy notice source changed'
             doc = doc.replace(old_notice,new_notice,1)
+        if filename == 'privacy-en.html':
+            old_notice = "Website analytics are described in the published site's notice."
+            new_notice = ('Google Analytics 4 is loaded only with your optional consent. It measures page visits, referrers, engagement, resource download clicks and inquiry events. '
+                          'Analytics may use cookies and browser or device information; Google may process data outside your country. Advertising personalization and Google Signals are disabled. '
+                          'Inquiry names, email addresses and message bodies are not sent through our analytics events. '
+                          'You can decline or withdraw consent in Analytics preferences at the bottom of the website without affecting its features. '
+                          'Consent is stored in your browser’s local storage. Withdrawal disables future analytics and deletes accessible GA cookies, but does not automatically delete data already collected. '
+                          'See <a href="https://policies.google.com/technologies/partner-sites?hl=en">Google’s data processing information</a>.')
+            assert old_notice in doc, 'English privacy notice source changed'
+            doc = doc.replace(old_notice,new_notice,1)
         page.write_text(doc, encoding='utf-8')
     site_js = js.read_text(encoding='utf-8')
     assert "document.dispatchEvent(new Event('iflab-inquiry-sent'))" in site_js
@@ -385,7 +400,7 @@ if base == 'https://iflabnext.com':
     import subprocess
     for asset in [output / 'assets' / 'analytics-consent.js', js]:
         subprocess.run(['node', '--check', str(asset)], check=True)
-    for filename in list(meta_specs) + ['privacy.html']:
+    for filename in list(meta_specs) + ['privacy.html','privacy-en.html']:
         assert '/assets/analytics-consent.js' in (output / filename).read_text(encoding='utf-8')
     print('PASS: consent-gated GA4 assets and privacy notice prepared; live measurement requires browser verification')
 
@@ -563,3 +578,21 @@ for asset in ['site.js', 'analytics-consent.js']:
         if new != doc:
             page.write_text(new, encoding='utf-8')
 print('PASS: content-addressed scripts to prevent stale form handlers')
+
+# Validate reciprocal English/Korean navigation and language-specific inquiry metadata.
+language_pairs = [('index.html','en.html'),('services.html','services-en.html'),('asnm.html','asnm-en.html'),('impact.html','impact-en.html'),('resources.html','resources-en.html'),('privacy.html','privacy-en.html'),('kyungsim-lee.html','kyungsim-lee-en.html')]
+for ko, english in language_pairs:
+    for name, other, lang in ((ko,english,'ko'),(english,ko,'en')):
+        doc = (output / name).read_text(encoding='utf-8')
+        assert '<html lang="' + lang + '">' in doc, name + ': missing language'
+        assert 'class="language-switch" href="' + other + '"' in doc, name + ': missing language switch'
+        ko_url = base + ('/' if ko == 'index.html' else '/' + ko)
+        en_url = base + '/' + english
+        assert 'hreflang="ko" href="' + ko_url + '"' in doc, name + ': missing Korean alternate'
+        assert 'hreflang="en" href="' + en_url + '"' in doc, name + ': missing English alternate'
+en_doc = (output / 'en.html').read_text(encoding='utf-8')
+assert 'https://asnm.iflabnext.com/en/' in en_doc
+assert '<option value="ASNM 서비스 문의">ASNM product inquiry</option>' in en_doc
+assert 'Send inquiry' in en_doc and 'data-language="en"' in en_doc
+assert 'privacy-en.html' in en_doc
+print('PASS: bilingual navigation, reciprocal hreflang, and shared inquiry routing contract')

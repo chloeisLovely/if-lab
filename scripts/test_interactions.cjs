@@ -10,6 +10,7 @@ class Element {
  select(){this.selected=true;}
  after(el){nodes['#'+el.id]=el;}
 }
+const en = process.argv.includes('--en');
 const nodes={}, groups={};
 const add = (selector,value='') => nodes[selector]=new Element(value);
 for (const id of ['year','case-status','form-status','participants-field','inquiry-recipient','inquiry-submit','inquiry-consent']) add('#'+id);
@@ -25,6 +26,7 @@ const docEvents={};
 const document={querySelector:s=>nodes[s]??null,querySelectorAll:s=>groups[s]??[],addEventListener:(t,f)=>docEvents[t]=f,createElement:()=>new Element(),documentElement:new Element()};
 let token='verified-token', resets=0, calls=[], next={ok:true}, success=true, events=[];
 nodes['#inquiry-consent'].checked=true;
+document.documentElement.lang = en ? 'en' : 'ko';
 document.dispatchEvent=e=>events.push(e.type);
 const location={search:'?service=data',origin:'https://iflabnext.com',href:''};
 const fetch=async (path,options)=>{calls.push([path,JSON.parse(options.body)]);return {ok:success,json:async()=>next};};
@@ -33,19 +35,19 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/../dist/assets/site.js','utf8'),c
 (async()=>{
  assert.equal(nodes['#service'].value,'데이터 분석 / AI 솔루션');
  assert.equal(nodes['#participants'].disabled,true);
- await menuBtn.events.click();assert.equal(menu.hidden,false);assert.equal(menuBtn.getAttribute('aria-expanded'),'true');
+ await menuBtn.events.click();assert.equal(menu.hidden,false);assert.equal(menuBtn.getAttribute('aria-expanded'),'true');assert.equal(menuBtn.getAttribute('aria-label'),en?'Close menu':'메뉴 닫기');
  docEvents.keydown({key:'Escape'});assert.equal(menu.hidden,true);assert.equal(menuBtn.focused,true);
  filters[2].events.click();assert.equal(cards.filter(x=>!x.hidden).length,2);assert.equal(filters[2].getAttribute('aria-pressed'),'true');
  filters[1].events.click();assert.equal(cards.filter(x=>!x.hidden).length,4);
  filters[0].events.click();assert.equal(cards.filter(x=>!x.hidden).length,6);
  const submit=()=>form.events.submit({preventDefault(){}});
- await submit();assert.equal(calls[0][0],'https://inquiry.iflabnext.com/api/inquiry');assert.equal(calls[0][1].organization,'기관 A');assert.equal(calls[0][1].participants,'');assert.equal(calls[0][1].consent,true);assert.equal(resets,1);assert.deepEqual(events,['iflab-inquiry-sent']);
+ await submit();assert.equal(calls[0][0],'https://inquiry.iflabnext.com/api/inquiry');assert.equal(calls[0][1].organization,'기관 A');assert.equal(calls[0][1].participants,'');assert.equal(calls[0][1].consent,true);assert.equal(resets,1);assert.match(nodes['#form-status'].textContent,en?/Your inquiry has been received/:/정상적으로 접수/);assert.deepEqual(events,['iflab-inquiry-sent']);
  serviceLink.events.click();assert.equal(nodes['#participants'].disabled,false);
  nodes['#service'].value='ASNM 서비스 문의';nodes['#service'].events.change();
  assert.match(nodes['#inquiry-recipient'].textContent,/hello\.asnm@gmail\.com.*contact@iflabnext\.com/);
  await submit();assert.equal(calls[1][1].service,'ASNM 서비스 문의');assert.equal(resets,2);
- success=false;next={ok:false,code:'verification'};await submit();assert.equal(resets,2);assert.match(nodes['#form-status'].textContent,/보안 확인/);
- const prior=calls.length;validity=false;await submit();assert.equal(calls.length,prior);assert.match(nodes['#form-status'].textContent,/필수 항목/);
- validity=true;token='';await submit();assert.equal(calls.length,prior);assert.match(nodes['#form-status'].textContent,/보안 확인/);
- console.log('PASS: menu, filters, selection, inquiry POST, success, validation and failure state. DOM doubles.');
+ success=false;next={ok:false,code:'verification'};await submit();assert.equal(resets,2);assert.match(nodes['#form-status'].textContent,en?/security check/:/보안 확인/);
+ const prior=calls.length;validity=false;await submit();assert.equal(calls.length,prior);assert.match(nodes['#form-status'].textContent,en?/required fields/:/필수 항목/);
+ validity=true;token='';await submit();assert.equal(calls.length,prior);assert.match(nodes['#form-status'].textContent,en?/security check/:/보안 확인/);
+ console.log((en?'EN ':'KO ')+'PASS: menu, filters, selection, inquiry POST, success, validation and failure state. DOM doubles.');
 })().catch(e=>{console.error(e);process.exit(1);});
