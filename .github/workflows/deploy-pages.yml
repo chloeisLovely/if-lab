@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
         with:
@@ -38,7 +38,13 @@ jobs:
       - name: Prepare public IndexNow key
         run: python scripts/indexnow.py prepare
       - name: Install PDF inspection tools
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+        run: |
+          if ! command -v pdftotext >/dev/null || ! command -v pdfinfo >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq poppler-utils
+          fi
+          command -v pdftotext
+          command -v pdfinfo
       - name: Privacy and credential exposure audit
         run: python scripts/security_audit.py
       - name: Upload Pages artifact
