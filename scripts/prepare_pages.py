@@ -343,7 +343,7 @@ if base == 'https://iflabnext.com':
       else if(u.origin==='https://asnm.iflabnext.com') event('asnm_click');
     } catch (_) {}
   });
-  document.addEventListener('iflab-inquiry-draft',()=>event('inquiry_draft'));
+  document.addEventListener('iflab-inquiry-sent',()=>event('inquiry_sent'));
   let scrolled=false;
   window.addEventListener('scroll',()=>{
     if(choice!=='granted'||scrolled)return;
@@ -380,8 +380,7 @@ if base == 'https://iflabnext.com':
             doc = doc.replace(old_notice,new_notice,1)
         page.write_text(doc, encoding='utf-8')
     site_js = js.read_text(encoding='utf-8')
-    assert site_js.count('window.location.href = mailto;') == 1
-    js.write_text(site_js.replace('window.location.href = mailto;', "document.dispatchEvent(new Event('iflab-inquiry-draft'));\n    window.location.href = mailto;", 1), encoding='utf-8')
+    assert "document.dispatchEvent(new Event('iflab-inquiry-sent'))" in site_js
     # Check the generated scripts in CI, not only the original preview sources.
     import subprocess
     for asset in [output / 'assets' / 'analytics-consent.js', js]:

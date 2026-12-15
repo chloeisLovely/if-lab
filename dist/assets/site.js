@@ -52,41 +52,52 @@
     $('#message').placeholder = hints[service.value] || hints['기타 협업 / 강연'];
     const field = $('#participants-field'); field.hidden = service.value === serviceMap.data;
     $('#participants').disabled = field.hidden;
+    $('#inquiry-recipient').textContent = service.value === serviceMap.asnm ? 'ASNM 문의: hello.asnm@gmail.com · contact@iflabnext.com' : 'IF LAB 문의: contact@iflabnext.com';
   }
   const selected = serviceMap[new URLSearchParams(location.search).get('service')];
   if (selected) service.value = selected;
   service.addEventListener('change', adaptForm); adaptForm();
   $$('[data-service]').forEach(a => a.addEventListener('click', () => { service.value = a.dataset.service; adaptForm(); }));
-  const iflabEmail = 'contact@iflabnext.com', asnmEmail = 'hello.asnm@gmail.com';
-  const isAsnm = () => service.value === serviceMap.asnm;
-  const recipients = () => isAsnm() ? `${asnmEmail}, ${iflabEmail}` : iflabEmail;
-  function collect() {
-    const fields = [['문의 유형','service'],['기관 / 소속','organization'],['담당자 성함','name'],['회신 이메일','email'],['희망 일정','schedule'],['참여 인원','participants'],['예산 범위','budget'],['프로젝트 이야기','message']];
-    return fields.filter(([,key]) => !form.elements[key].disabled && form.elements[key].value.trim()).map(([label,key]) => `${label}: ${form.elements[key].value.trim()}`).join('\n\n');
-  }
-  function valid() {
-    ['organization','name','email','message'].forEach(key => { form.elements[key].value = form.elements[key].value.trim(); });
-    if (!form.reportValidity()) {status.textContent = '필수 항목과 이메일 초안 작성 동의를 확인해 주세요.'; return false;}
-    return true;
-  }
-  $('#copy-inquiry').addEventListener('click', async () => {
-    if (!valid()) return;
-    const body = collect();
-    try {
-      await navigator.clipboard.writeText(body); status.textContent = `내용을 복사했습니다. ${recipients()} 앞으로 이메일에 붙여 넣어 보내 주세요.`;
-    } catch {
-      let fallback = $('#copy-fallback');
-      if (!fallback) { fallback = document.createElement('textarea'); fallback.id = 'copy-fallback'; fallback.readOnly = true; fallback.setAttribute('aria-label','복사할 문의 내용'); fallback.style.cssText = 'width:100%;min-height:180px;font-size:14px;margin-top:15px'; $('#copy-inquiry').after(fallback); }
-      fallback.value = body; fallback.focus(); fallback.select(); status.textContent = '아래 내용이 선택되었습니다. Ctrl+C 또는 Cmd+C로 복사해 이메일에 붙여 넣어 주세요.';
+  const submit = $('#inquiry-submit');
+  const originalLabel = submit.innerHTML;
+  let sending = false;
+  const setStatus = (message, error = false) => {
+    status.textContent = message;
+    status.dataset.error = String(error);
+  };
+  submit.disabled = false;
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (sending) return;
+    if (location.origin !== 'https://iflabnext.com') {
+      setStatus('공식 홈페이지에서 문의를 보내 주세요: iflabnext.com', true); return;
     }
-  });
-  form.addEventListener('submit', e => {
-    e.preventDefault(); if (!valid()) return;
-    const subject = `[${isAsnm() ? 'ASNM 서비스 문의' : 'IF LAB 협업 문의'}] ${service.value} / ${$('#organization').value}`;
-    const to = isAsnm() ? asnmEmail : iflabEmail;
-    const cc = isAsnm() ? `&cc=${encodeURIComponent(iflabEmail)}` : '';
-    const mailto = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(collect())}${cc}`;
-    status.textContent = '이메일 앱에서 초안을 확인하고 보내기를 눌러 주세요. 열리지 않거나 내용이 잘리면 아래의 문의 내용 복사를 이용하세요.';
-    window.location.href = mailto;
+    const keys = ['organization','name','email','service','message','schedule','participants','budget'];
+    for (const key of ['organization','name','email','message']) form.elements[key].value = form.elements[key].value.trim();
+    if (!form.reportValidity()) { setStatus('필수 항목과 개인정보 동의를 확인해 주세요.', true); return; }
+    const token = form.querySelector('[name="cf-turnstile-response"]')?.value;
+    if (!token) { setStatus('보안 확인을 완료한 후 다시 보내 주세요. 확인이 나오지 않으면 잠시 기다려 주세요.', true); return; }
+    const payload = Object.fromEntries(keys.map(key => [key, form.elements[key].disabled ? '' : form.elements[key].value.trim()]));
+    payload.consent = $('#inquiry-consent').checked;
+    payload.token = token;
+    sending = true; submit.disabled = true; submit.textContent = '보내는 중…';
+    setStatus('문의를 전송하고 있습니다.');
+    try {
+      const response = await fetch('https://inquiry.iflabnext.com/api/inquiry', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),credentials:'omit'});
+      const result = await response.json();
+      if (!response.ok || result.ok !== true) {
+        const messages = {rate_limit:'잠시 후 다시 시도해 주세요.',verification:'보안 확인이 만료되었습니다. 다시 확인한 후 보내 주세요.',invalid:'필수 항목과 입력 내용을 확인해 주세요.'};
+        setStatus(messages[result.code] || '지금 문의를 보낼 수 없습니다. 입력한 내용은 그대로 유지됩니다. 잠시 후 다시 시도해 주세요.', true);
+        return;
+      }
+      form.reset(); adaptForm();
+      setStatus('문의가 정상적으로 접수되었습니다. 감사합니다!');
+      document.dispatchEvent(new Event('iflab-inquiry-sent'));
+    } catch {
+      setStatus('전송 결과를 확인하지 못했습니다. 입력 내용은 유지됩니다. 연결 상태를 확인해 주세요.', true);
+    } finally {
+      sending = false; submit.disabled = false; submit.innerHTML = originalLabel;
+      try { window.turnstile?.reset(); } catch {}
+    }
   });
 })();
