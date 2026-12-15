@@ -39,12 +39,13 @@
   const form = $('#inquiry-form');
   if (!form) return;
   const service = $('#service'), status = $('#form-status');
-  const serviceMap = { ai:'AI·AX 교육 / 워크숍', data:'데이터 분석 / AI 솔루션', learning:'교육과정 / 콘텐츠 개발', future:'항공우주·공학·창업 융합교육' };
+  const serviceMap = { ai:'AI·AX 교육 / 워크숍', data:'데이터 분석 / AI 솔루션', learning:'교육과정 / 콘텐츠 개발', future:'항공우주·공학·창업 융합교육', asnm:'ASNM 서비스 문의' };
   const hints = {
     'AI·AX 교육 / 워크숍':'대상자의 AI 활용 경험, 다루고 싶은 실제 업무, 교육 목표를 알려주세요.',
     '데이터 분석 / AI 솔루션':'분석할 데이터의 종류, 해결할 질문, 필요한 결과물을 알려주세요. 개인정보·기밀 원자료는 입력하지 마세요.',
     '교육과정 / 콘텐츠 개발':'교육 대상, 과정의 길이, 필요한 교안·실습 자료를 알려주세요.',
     '항공우주·공학·창업 융합교육':'대상 연령, 관심 주제, 직접 만들어 보고 싶은 프로젝트를 알려주세요.',
+    'ASNM 서비스 문의':'ASNM 사용 중 궁금한 점이나 개선 의견을 알려주세요. 개인정보·영업 비밀은 입력하지 마세요.',
     '기타 협업 / 강연':'함께 만들고 싶은 변화와 협업 아이디어를 알려주세요.'
   };
   function adaptForm() {
@@ -56,6 +57,9 @@
   if (selected) service.value = selected;
   service.addEventListener('change', adaptForm); adaptForm();
   $$('[data-service]').forEach(a => a.addEventListener('click', () => { service.value = a.dataset.service; adaptForm(); }));
+  const iflabEmail = 'contact@iflabnext.com', asnmEmail = 'hello.asnm@gmail.com';
+  const isAsnm = () => service.value === serviceMap.asnm;
+  const recipients = () => isAsnm() ? `${asnmEmail}, ${iflabEmail}` : iflabEmail;
   function collect() {
     const fields = [['문의 유형','service'],['기관 / 소속','organization'],['담당자 성함','name'],['회신 이메일','email'],['희망 일정','schedule'],['참여 인원','participants'],['예산 범위','budget'],['프로젝트 이야기','message']];
     return fields.filter(([,key]) => !form.elements[key].disabled && form.elements[key].value.trim()).map(([label,key]) => `${label}: ${form.elements[key].value.trim()}`).join('\n\n');
@@ -69,7 +73,7 @@
     if (!valid()) return;
     const body = collect();
     try {
-      await navigator.clipboard.writeText(body); status.textContent = '내용을 복사했습니다. contact@iflabnext.com 앞으로 이메일에 붙여 넣어 보내 주세요.';
+      await navigator.clipboard.writeText(body); status.textContent = `내용을 복사했습니다. ${recipients()} 앞으로 이메일에 붙여 넣어 보내 주세요.`;
     } catch {
       let fallback = $('#copy-fallback');
       if (!fallback) { fallback = document.createElement('textarea'); fallback.id = 'copy-fallback'; fallback.readOnly = true; fallback.setAttribute('aria-label','복사할 문의 내용'); fallback.style.cssText = 'width:100%;min-height:180px;font-size:14px;margin-top:15px'; $('#copy-inquiry').after(fallback); }
@@ -78,8 +82,10 @@
   });
   form.addEventListener('submit', e => {
     e.preventDefault(); if (!valid()) return;
-    const subject = `[IF LAB 협업 문의] ${service.value} / ${$('#organization').value}`;
-    const mailto = `mailto:contact@iflabnext.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(collect())}`;
+    const subject = `[${isAsnm() ? 'ASNM 서비스 문의' : 'IF LAB 협업 문의'}] ${service.value} / ${$('#organization').value}`;
+    const to = isAsnm() ? asnmEmail : iflabEmail;
+    const cc = isAsnm() ? `&cc=${encodeURIComponent(iflabEmail)}` : '';
+    const mailto = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(collect())}${cc}`;
     status.textContent = '이메일 앱에서 초안을 확인하고 보내기를 눌러 주세요. 열리지 않거나 내용이 잘리면 아래의 문의 내용 복사를 이용하세요.';
     window.location.href = mailto;
   });

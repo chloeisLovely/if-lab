@@ -53,7 +53,7 @@
 
 ## ASNM과 이어가기
 
-IF LAB의 ASNM(Adaptive Startup Navigation Model)은 창업 기회 탐색, 창업가 유형 이해, 위험 신호 점검, 전략적 의사결정이라는 질문을 디지털 경험으로 탐색하는 프로젝트입니다. MVP 체험 주소: https://chloeislovely.github.io/adaptive-startup-navigation/
+IF LAB의 ASNM(Adaptive Startup Navigation Model)은 창업 기회 탐색, 창업가 유형 이해, 위험 신호 점검, 전략적 의사결정이라는 질문을 디지털 경험으로 탐색하는 프로젝트입니다. MVP 체험 주소: https://asnm.iflabnext.com/
 
 ---
 IF LAB · Innovation for People  

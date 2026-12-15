@@ -232,6 +232,11 @@ assert 'naver-site-verification' in (output / 'index.html').read_text(encoding='
 assert all(item.text and item.text.startswith(base + '/') for item in tree.getroot().findall('s:url/s:loc', ns)), 'Noncanonical sitemap URL'
 assert len(tree.getroot().findall('s:url', ns)) == len(meta_specs), 'Unexpected sitemap page count'
 assert 'contact@iflabnext.com' in js.read_text(encoding='utf-8')
+assert 'hello.asnm@gmail.com' in js.read_text(encoding='utf-8')
+for filename in ('index.html', 'asnm.html', 'kyungsim-lee.html', 'kyungsim-lee-en.html'):
+    doc = (output / filename).read_text(encoding='utf-8')
+    assert 'https://asnm.iflabnext.com/' in doc, filename + ': official ASNM link missing'
+    assert 'chloeislovely.github.io/adaptive-startup-navigation/' not in doc, filename + ': outdated ASNM link'
 print('PASS: public SEO, canonical URLs, sitemap, JSON-LD, Naver verification and contact route validated')
 
 
@@ -335,7 +340,7 @@ if base == 'https://iflabnext.com':
       const u=new URL(href,location.href);
       const file=u.pathname.split('/').pop();
       if(u.origin===location.origin && u.pathname.startsWith('/resources/') && files.has(file)) event('resource_download_click',{file_name:file});
-      else if(u.origin==='https://chloeislovely.github.io' && u.pathname.startsWith('/adaptive-startup-navigation/')) event('asnm_click');
+      else if(u.origin==='https://asnm.iflabnext.com') event('asnm_click');
     } catch (_) {}
   });
   document.addEventListener('iflab-inquiry-draft',()=>event('inquiry_draft'));

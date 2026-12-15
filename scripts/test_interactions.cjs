@@ -41,6 +41,14 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/../dist/assets/site.js','utf8'),c
  assert.match(location.href,/^mailto:contact@iflabnext.com\?subject=/);
  const body=new URLSearchParams(location.href.split('?')[1]).get('body');
  assert.match(body,/담당자 성함: 담당자/);assert.match(body,/참여 인원: 30/);assert.match(body,/프로젝트 이야기: 교육 협업 문의입니다/);
+ nodes['#service'].value='ASNM 서비스 문의';nodes['#service'].events.change();
+ form.events.submit({preventDefault(){}});
+ assert.match(location.href,/^mailto:hello\.asnm@gmail\.com\?subject=/);
+ const asnmParams=new URLSearchParams(location.href.split('?')[1]);
+ assert.equal(asnmParams.get('cc'),'contact@iflabnext.com');
+ assert.match(asnmParams.get('subject'),/ASNM 서비스 문의/);
+ assert.match(asnmParams.get('body'),/문의 유형: ASNM 서비스 문의/);
+ await nodes['#copy-inquiry'].events.click();assert.match(nodes['#form-status'].textContent,/hello\.asnm@gmail\.com, contact@iflabnext\.com/);
  const prior=location.href;validity=false;nodes['#message'].value='';form.events.submit({preventDefault(){}});assert.equal(location.href,prior);assert.match(nodes['#form-status'].textContent,/필수 항목/);
  validity=true;nodes['#message'].value='수동 복사 테스트';navigator.clipboard.writeText=async()=>{throw Error('Clipboard unavailable');};await nodes['#copy-inquiry'].events.click();assert.equal(nodes['#copy-fallback'].selected,true);assert.match(nodes['#copy-fallback'].value,/수동 복사 테스트/);
  console.log('PASS: service selection, conditional field, menu/Escape, 3 filters, encoded email, validation guard, clipboard and fallback. DOM doubles; real browser not tested.');

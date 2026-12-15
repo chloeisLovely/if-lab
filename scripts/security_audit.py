@@ -56,7 +56,7 @@ def inspect_text(value, scope, path, ai=False, history=False):
         return
     # Keep official business addresses and obvious test placeholders separate.
     emails = {x.lower() for x in EMAIL.findall(value)}
-    other = {x for x in emails if not x.endswith(('@iflabnext.com', '@example.com', '@example.org', '@example.net'))}
+    other = {x for x in emails if x != 'hello.asnm@gmail.com' and not x.endswith(('@iflabnext.com', '@example.com', '@example.org', '@example.net'))}
     if other:
         report('BLOCK' if ai else 'WARN', scope, path, 'non-brand-email-review', len(other))
     if ai and emails - other:
