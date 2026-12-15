@@ -546,3 +546,20 @@ if base == 'https://iflabnext.com':
         assert 'IF LAB NEXT' in content and 'iflabnext' in content
         assert 'search=yes, ai-input=yes, ai-train=no' in content
 print('PASS: Entity SEO site aliases, single WebSite identity, organization, profile hreflang and AI summaries validated')
+
+# Serve content-addressed JavaScript so old browser/CDN caches cannot mix a new
+# form with the previous mailto-only submission handler.
+import hashlib
+for asset in ['site.js', 'analytics-consent.js']:
+    source = output / 'assets' / asset
+    if not source.is_file():
+        continue
+    content = source.read_bytes()
+    versioned = asset[:-3] + '-' + hashlib.sha256(content).hexdigest()[:12] + '.js'
+    (source.parent / versioned).write_bytes(content)
+    for page in output.glob('*.html'):
+        doc = page.read_text(encoding='utf-8')
+        new = doc.replace('src="assets/' + asset + '"', 'src="assets/' + versioned + '"').replace('src="/assets/' + asset + '"', 'src="/assets/' + versioned + '"')
+        if new != doc:
+            page.write_text(new, encoding='utf-8')
+print('PASS: content-addressed scripts to prevent stale form handlers')
