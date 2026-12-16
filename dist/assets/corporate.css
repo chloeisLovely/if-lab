@@ -28,14 +28,6 @@ html{scroll-padding-top:100px}
 .corporate-hero .hero-actions .btn-lime:hover{background:#ffd0af}
 .corporate-hero .hero-actions .btn-ghost{color:#fff;border-color:#b9aebc}
 .corporate-hero .hero-actions .btn-ghost:hover{background:#ffffff1a}
-.hero-field{margin:0;position:relative;overflow:hidden;border-radius:3px;aspect-ratio:1.05;background:#3b303c;border:1px solid #fff2;box-shadow:0 20px 50px #1117}
-.hero-field img{display:block;width:100%;height:100%;object-fit:cover;object-position:53% 54%;transition:transform .75s cubic-bezier(.22,.61,.36,1)}
-.hero-field:hover img{transform:scale(1.045)}
-.hero-field:after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#201827ed);pointer-events:none}
-.hero-field figcaption{position:absolute;left:0;right:0;bottom:0;z-index:1;color:#fff;padding:clamp(22px,3vw,37px)}
-.hero-field figcaption span{display:block;color:#f5cbb1;font-size:11px;font-weight:750;letter-spacing:.11em}
-.hero-field figcaption strong{display:block;font-size:clamp(19px,2.1vw,27px);line-height:1.35;margin:8px 0 13px;letter-spacing:-.02em}
-.hero-field figcaption a{font-size:13px;color:#fff;text-decoration:underline;text-underline-offset:5px}
 .hero-bottom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #ffffff29;padding-bottom:8px}
 .hero-bottom a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 25px;color:#eee7ed;font-size:13px;font-weight:650;border-right:1px solid #ffffff29;transition:background .2s}
 .hero-bottom a:first-child{padding-left:0}.hero-bottom a:last-child{border:0}.hero-bottom a:hover{background:#fff1}.hero-bottom span{color:#efb693;font-size:18px}
@@ -128,7 +120,7 @@ html[lang=en] .nav-desktop{gap:clamp(11px,1.1vw,19px)}
 @media(max-width:780px){
  .shell{width:calc(100% - 40px)}.section{padding:60px 0}.corporate-hero-grid{display:grid;grid-template-columns:1fr;gap:24px;padding:42px 0 30px}
  .corporate-hero .hero-copy{padding:0}.corporate-hero h1,html[lang=en] .corporate-hero h1{font-size:clamp(39px,8.3vw,60px);line-height:1.25;letter-spacing:-.05em}
- .corporate-hero .hero-sub{font-size:15px;margin:19px 0 23px}.hero-field{aspect-ratio:1.45}.hero-bottom a{font-size:11px;line-height:1.4;padding:15px 11px}.hero-bottom a span{font-size:14px}.trust{padding:23px 0}
+ .corporate-hero .hero-sub{font-size:15px;margin:19px 0 23px}.hero-bottom a{font-size:11px;line-height:1.4;padding:15px 11px}.hero-bottom a span{font-size:14px}.trust{padding:23px 0}
  .brand-world{padding:50px 0}.brand-world-grid{grid-template-columns:1fr;gap:10px}.brand-panel,.brand-panel+.brand-panel{padding:21px 20px;border:1px solid #ddd6d0}.brand-panel-title{font-size:30px;margin-bottom:8px}
  .corporate-about .section-heading-row,.founder-layout{grid-template-columns:1fr;gap:25px}
  .section-heading-row{gap:17px}.field-gallery{grid-auto-columns:85%;gap:10px}.field-heading{align-items:start}.field-heading p{font-size:12px}
@@ -136,5 +128,47 @@ html[lang=en] .nav-desktop{gap:clamp(11px,1.1vw,19px)}
  .founder-identity{min-height:0;padding:26px}.founder-initials{font-size:75px}.founder-summary{padding:0}.expertise-list li{grid-template-columns:minmax(95px,.44fr) 1fr;gap:11px}
  .profile-hero{padding:52px 0}.site-footer .footer-links{gap:30px}
 }
-@media(max-width:420px){.corporate-hero h1,html[lang=en] .corporate-hero h1{font-size:clamp(33px,9.3vw,40px)}.hero-field{aspect-ratio:1.1}.hero-bottom a{font-size:10.5px;padding:14px 7px}.hero-bottom span{display:none}.field-heading{gap:10px}.gallery-controls button{width:35px;height:35px}.program-card h3{font-size:20px}.corporate-title{font-size:30px}}
-@media(prefers-reduced-motion:reduce){.field-gallery{scroll-behavior:auto}.brand-panel:hover,.service-card:hover,.hero-field:hover img{transform:none}}
+@media(max-width:420px){.corporate-hero h1,html[lang=en] .corporate-hero h1{font-size:clamp(33px,9.3vw,40px)}.hero-bottom a{font-size:10.5px;padding:14px 7px}.hero-bottom span{display:none}.field-heading{gap:10px}.gallery-controls button{width:35px;height:35px}.program-card h3{font-size:20px}.corporate-title{font-size:30px}}
+@media(prefers-reduced-motion:reduce){.field-gallery{scroll-behavior:auto}.brand-panel:hover,.service-card:hover{transform:none}}
+
+/* Text-first corporate landing page. No image, illustration, or photo in the hero. */
+.corporate-hero:before{
+ background:linear-gradient(115deg,#201a2a 0%,#2f273d 62%,#3d2f43 100%);
+}
+.corporate-hero-grid{
+ display:block;min-height:560px;padding:100px 0 91px;
+}
+.corporate-hero .hero-copy{
+ padding:0;text-align:center;margin:0 auto;max-width:1120px;width:100%;
+}
+.corporate-hero .hero-eyebrow{
+ color:#e9b99d;font-size:12px;letter-spacing:.25em;margin-bottom:30px;
+}
+.corporate-hero h1,html[lang=en] .corporate-hero h1{
+ font-size:clamp(45px,5.55vw,79px);line-height:1.22;letter-spacing:-.055em;
+ font-weight:750;word-break:keep-all;max-width:1120px;margin:0 auto;
+}
+html[lang=en] .corporate-hero h1{font-size:clamp(44px,5.15vw,74px);word-break:normal}
+.corporate-hero .hero-sub{
+ max-width:820px;margin:30px auto 33px;font-size:17px;line-height:1.9;color:#e4dce6;
+}
+.corporate-hero .hero-actions{justify-content:center;align-items:center;flex-wrap:wrap}
+.corporate-hero .hero-actions .btn{min-height:54px;padding:0 26px}
+.hero-bottom{border-top:1px solid #ffffff2b;padding-bottom:2px}
+.hero-bottom a{padding:24px 28px;font-size:14px}
+.hero-bottom a:first-child{padding-left:28px}
+.hero-bottom a:last-child{padding-right:28px}
+@media(max-width:780px){
+ .corporate-hero-grid{min-height:0;padding:66px 0 57px}
+ .corporate-hero .hero-eyebrow{margin-bottom:22px;font-size:10px;letter-spacing:.19em}
+ .corporate-hero h1,html[lang=en] .corporate-hero h1{font-size:clamp(35px,7.8vw,57px);line-height:1.28}
+ .corporate-hero .hero-sub{font-size:14px;line-height:1.8;margin:23px auto 26px}
+ .corporate-hero .hero-sub br{display:none}
+ .corporate-hero .hero-actions .btn{min-height:48px;padding:0 15px}
+ .hero-bottom a,.hero-bottom a:first-child,.hero-bottom a:last-child{font-size:11px;padding:15px 8px}
+}
+@media(max-width:420px){
+ .corporate-hero h1,html[lang=en] .corporate-hero h1{font-size:clamp(31px,9vw,38px)}
+ .corporate-hero-grid{padding:59px 0 48px}
+ .hero-bottom a,.hero-bottom a:first-child,.hero-bottom a:last-child{font-size:10px;padding:13px 7px}
+}
