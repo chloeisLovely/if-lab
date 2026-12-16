@@ -561,7 +561,7 @@ print('PASS: Entity SEO site aliases, single WebSite identity, organization, pro
 # Serve content-addressed JavaScript so old browser/CDN caches cannot mix a new
 # form with the previous mailto-only submission handler.
 import hashlib
-for asset in ['site.js', 'analytics-consent.js', 'corporate.js', 'corporate.css']:
+for asset in ['site.js', 'analytics-consent.js', 'corporate.js', 'corporate.css', 'innovation.js']:
     source = output / 'assets' / asset
     if not source.is_file():
         continue

@@ -31,7 +31,7 @@
       if(!w||!h)return;
       ctx.clearRect(0,0,w,h);
       const size=Math.min(w,h), cx=w/2,cy=h/2,scale=size*.265;
-      const yaw=time*.28+px*.52,pitch=-.23+Math.sin(time*.22)*.12+py*.34;
+      const yaw=time*.34+px*.52,pitch=-.23+Math.sin(time*.22)*.12+py*.34;
       const project=p=>{const [x,y,z]=p,k=4.8/(4.8-z);return {x:cx+x*k*scale,y:cy+y*k*scale,z,k}};
       const base=p=>project(rotate(p,pitch,yaw,.1));
       // a translucent atmospheric core, with a precise luminous lattice
@@ -58,7 +58,7 @@
             ctx.strokeStyle='rgba('+s.ink+','+(front?.23:.09)+')';ctx.lineWidth=front?1.2:.9;
             ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
             // short moving highlights carry the impression of data in motion.
-            const t=i/(points.length-1),head=(time*.085+s.phase)%1;
+            const t=i/(points.length-1),head=(time*.105+s.phase)%1;
             let distance=(head-t+1)%1;
             if(distance<.19){
               const alpha=(1-distance/.19)*(front?.9:.35);
@@ -66,7 +66,7 @@
               ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
             }
           }
-          const head=at(((time*.085+s.phase)%1)*TAU);
+          const head=at(((time*.105+s.phase)%1)*TAU);
           if((head.z>=0)===front){
             ctx.fillStyle='rgba('+s.accent+','+(front?.96:.45)+')';ctx.beginPath();ctx.arc(head.x,head.y,front?4:2.4,0,TAU);ctx.fill();
             ctx.strokeStyle='rgba('+s.ink+',.27)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(head.x,head.y,front?9:5,0,TAU);ctx.stroke();
@@ -127,11 +127,35 @@
     const sync=()=>{windowEl.dataset.paused=String(paused||reduced.matches);toggle.hidden=reduced.matches;toggle.textContent=paused?toggle.dataset.play:toggle.dataset.pause;toggle.setAttribute('aria-pressed',String(paused))};
     toggle.addEventListener('click',()=>{paused=!paused;sync()});reduced.addEventListener('change',()=>{paused=reduced.matches;sync()});sync();
   });
-  document.querySelectorAll('.asnm-screen').forEach(screen=>{
-    screen.addEventListener('pointermove',event=>{
-      if(reduced.matches||!fine.matches)return;const r=screen.getBoundingClientRect(),x=(event.clientX-r.left)/r.width*2-1,y=(event.clientY-r.top)/r.height*2-1;
-      screen.style.setProperty('--preview-rx',(-y*4).toFixed(2)+'deg');screen.style.setProperty('--preview-ry',(x*5).toFixed(2)+'deg');
+  // Real screenshots can switch their visual depth without rebuilding either link.
+  document.querySelectorAll('[data-preview-stack]').forEach(stack=>{
+    const controls=stack.querySelector('.asnm-switch');
+    const buttons=[...stack.querySelectorAll('[data-preview-select]')];
+    if(!controls||buttons.length!==2)return;
+    const select=front=>{
+      stack.dataset.front=front;
+      buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.previewSelect===front)));
+    };
+    buttons.forEach(button=>button.addEventListener('click',()=>select(button.dataset.previewSelect)));
+    controls.hidden=false;
+    select(stack.dataset.front||'office');
+    stack.addEventListener('pointermove',event=>{
+      if(reduced.matches||!fine.matches)return;
+      const r=stack.getBoundingClientRect(), x=Math.max(-1,Math.min(1,(event.clientX-r.left)/r.width*2-1)), y=Math.max(-1,Math.min(1,(event.clientY-r.top)/r.height*2-1));
+      stack.style.setProperty('--stack-rx',(-y*4).toFixed(2)+'deg');
+      stack.style.setProperty('--stack-ry',(x*5).toFixed(2)+'deg');
+      stack.style.setProperty('--stack-landing-y',(-y*4).toFixed(1)+'px');
+      stack.style.setProperty('--stack-office-y',(y*7).toFixed(1)+'px');
     },{passive:true});
-    screen.addEventListener('pointerleave',()=>{screen.style.removeProperty('--preview-rx');screen.style.removeProperty('--preview-ry')},{passive:true});
+    stack.addEventListener('pointerleave',()=>['--stack-rx','--stack-ry','--stack-landing-y','--stack-office-y'].forEach(name=>stack.style.removeProperty(name)),{passive:true});
   });
+  // The reading position is decorative, updated only on scroll in the next frame.
+  const header=document.querySelector('.site-header');
+  if(header){
+    const line=document.createElement('div');line.className='reading-progress';line.setAttribute('aria-hidden','true');header.append(line);
+    let pending=false;
+    const update=()=>{pending=false;const max=document.documentElement.scrollHeight-innerHeight;line.style.setProperty('--reading-progress',String(max>0?Math.min(1,Math.max(0,scrollY/max)):0));};
+    const queue=()=>{if(!pending){pending=true;requestAnimationFrame(update)}};
+    addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue,{passive:true});update();
+  }
 })();
