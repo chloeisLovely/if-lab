@@ -79,12 +79,12 @@ meta_specs = {
     'kyungsim-lee.html': ('이경심 (Kyungsim Lee · Chloe Lee) | IF LAB · NOLCO 대표', '이경심의 공식 한글 프로필. IF LAB(ASNM)·NOLCO 대표, 코드클럽한국위원회 융합·AI 분과장. AI·데이터 교육, 업무자동화, 정보보안·디지털 윤리, 항공우주 융합교육과 외부 활동 근거.'),
     'kyungsim-lee-en.html': ('Kyungsim Lee (Chloe Lee) | IF LAB & NOLCO | Official Profile', 'Official profile of Kyungsim (Chloe) Lee, head of IF LAB (ASNM) and NOLCO and AI Convergence Division head at Code Club Korea. Applied AI, data education, automation and technology entrepreneurship.'),
     'services.html': ('AI·데이터 교육, AX·업무자동화 및 융합교육 | IF LAB', '공공기관·기업·대학을 위한 생성형 AI, AI 에이전트, 데이터 분석, 업무자동화 및 항공우주·공학·비즈니스 융합교육과 커리큘럼 개발.'),
-    'asnm.html': ('ASNM | AI 기반 창업 의사결정 지원 프로젝트 | IF LAB', 'Adaptive Startup Navigation Model: 시장과 아이디어 탐색, 창업가 특성 및 사업 위험을 검토하는 AI 기반 창업 의사결정 지원 서비스.'),
+    'asnm.html': ('ASNM | AI 기반 창업 의사결정 지원 플랫폼 | IF LAB', '예비·초기 창업자와 스타트업, 창업지원기관을 위한 시장 기회 탐색, 창업 전략 점검, AI 인사이트 및 디지털 트윈 시뮬레이션 서비스.'),
     'impact.html': ('NOLCO(놀코) | AI·SW 융합교육 및 사회적 가치 | IF LAB', 'NOLCO의 AI·SW 융합교육과 지역사회·미래세대 교육 기회 확대 활동. 프로젝트 기반 학습과 기술을 통한 사회적 가치.'),
     'resources.html': ('AI·데이터·창업 실무 무료 자료 | IF LAB Resources', 'AI 업무 혁신 체크리스트, 데이터 기반 의사결정 스타터, 창업 아이디어 검증 캔버스 및 IF LAB 소개서를 PDF와 Markdown으로 제공하는 무료 자료실.'),
     'en.html': ('IF LAB | Applied AI, Data, Technology & Education | Chloe Lee', brand_description_en + ' Discover AI transformation, automation, education, technology entrepreneurship, and collaboration.'),
     'services-en.html': ('AI Training, Data Analytics & Learning Design | IF LAB', 'Tailored practical AI and AX training, data analysis, automation, learning and curriculum design, aerospace and engineering education.'),
-    'asnm-en.html': ('ASNM | AI-Powered Startup Decision Support | IF LAB', 'Explore Adaptive Startup Navigation Model, a startup opportunity discovery and decision-support service.'),
+    'asnm-en.html': ('ASNM | AI-Powered Startup Decision Support | IF LAB', 'AI insights, market opportunity discovery, strategy review and digital twin simulation for aspiring and early-stage founders, startup teams and entrepreneurship organizations.'),
     'impact-en.html': ('NOLCO | Technology Education & Social Impact | IF LAB', 'NOLCO expands software and AI learning opportunities for communities and future generations.'),
     'resources-en.html': ('Free AI, Data & Startup Resources | IF LAB', 'Explore the IF LAB resource library, with Korean PDF and Markdown templates for AI workflows, data-driven decisions and startup idea validation.'),
 }
@@ -198,10 +198,10 @@ for filename, (title, description) in meta_specs.items():
             graph += [
                 {'@type': 'Organization', '@id': iflab_id, 'name': 'IF LAB', 'alternateName': brand_aliases[:2], 'url': base + '/', 'email': 'contact@iflabnext.com', 'description': brand_description, 'slogan': 'INNOVATION FOR PEOPLE', 'subjectOf': {'@id': website_id}},
                 {'@type': 'Organization', '@id': nolco_id, 'name': 'NOLCO', 'alternateName': '놀코', 'url': base + '/impact.html', 'description': 'AI·SW 융합교육 및 사회적 가치 활동'},
-                {'@type': 'CreativeWork', '@id': asnm_id, 'name': 'ASNM', 'alternateName': 'Adaptive Startup Navigation Model', 'url': base + '/asnm.html', 'description': 'AI 기반 창업 의사결정 지원 프로토타입', 'creator': {'@id': iflab_id}},
+                {'@type': 'CreativeWork', '@id': asnm_id, 'name': 'ASNM', 'alternateName': 'Adaptive Startup Navigation Model', 'url': base + '/asnm.html', 'description': 'AI 인사이트와 시뮬레이션을 활용한 창업 의사결정 지원 서비스', 'creator': {'@id': iflab_id}},
             ]
         elif filename == 'asnm.html':
-            graph.append({'@type': 'CreativeWork', '@id': asnm_id, 'name': 'ASNM', 'alternateName': 'Adaptive Startup Navigation Model', 'url': page_url, 'description': 'AI 기반 창업 의사결정 지원 서비스'})
+            graph.append({'@type': 'CreativeWork', '@id': asnm_id, 'name': 'ASNM', 'alternateName': 'Adaptive Startup Navigation Model', 'url': page_url, 'description': '예비·초기 창업자, 스타트업 및 창업지원기관을 위한 AI 기반 창업 의사결정 지원 서비스'})
         elif filename == 'impact.html':
             graph.append({'@type': 'Organization', '@id': nolco_id, 'name': 'NOLCO', 'alternateName': '놀코', 'url': page_url})
         doc = add_jsonld(doc, graph)
@@ -215,7 +215,11 @@ ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
 ET.register_namespace('', ns['s'])
 for item in tree.getroot().findall('s:url', ns):
     loc = item.find('s:loc', ns)
-    if loc is not None and loc.text in (base + '/', base + '/kyungsim-lee.html', base + '/kyungsim-lee-en.html', base + '/en.html', base + '/services-en.html', base + '/asnm-en.html', base + '/impact-en.html', base + '/resources-en.html'):
+    if loc is not None and loc.text in tuple(base + suffix for suffix in ('/', '/en.html', '/services.html', '/services-en.html', '/asnm.html', '/asnm-en.html', '/impact.html', '/impact-en.html')):
+        modified = item.find('s:lastmod', ns)
+        if modified is not None:
+            modified.text = '2026-12-17'
+    elif loc is not None and loc.text in (base + '/kyungsim-lee.html', base + '/kyungsim-lee-en.html', base + '/resources-en.html'):
         modified = item.find('s:lastmod', ns)
         if modified is not None:
             modified.text = '2026-12-16'
@@ -445,19 +449,19 @@ Engagement scope is determined through consultation.
 '''
     ai_asnm = '''# ASNM | Adaptive Startup Navigation Model
 
-ASNM은 창업을 고민하는 사람이 기회와 아이디어를 탐색하고 의사결정을 검토하도록 돕는 IF LAB의 AI 기반 프로젝트입니다.
+ASNM은 예비·초기 창업자와 스타트업이 기회와 전략을 탐색하고 AI 인사이트와 디지털 트윈 시뮬레이션으로 의사결정을 검토하도록 돕는 IF LAB의 창업 의사결정 플랫폼입니다. 창업지원기관·액셀러레이터·대학에서도 활용할 수 있습니다.
 창업 의사결정 지원 서비스이며 일부 기능은 개선 중입니다. 창업 성공, 투자 성과 또는 심리 진단을 보장하지 않습니다.
 
-ASNM is an evolving AI-supported startup decision-making service associated with IF LAB. It supports exploration and reflection; it does not guarantee business or investment outcomes or provide validated psychological diagnoses.
+ASNM is an evolving AI-supported startup decision-making platform from IF LAB for aspiring and early-stage founders, startup teams, and collaboration with entrepreneurship organizations, accelerators and universities. It supports exploration, simulation and reflection; it does not guarantee business or investment outcomes or provide validated psychological diagnoses.
 
 - [공식 프로젝트 소개 | Project overview](https://iflabnext.com/asnm.html)
 '''
     ai_nolco = '''# NOLCO | 놀코
 
-NOLCO는 청소년과 지역사회의 AI·SW 융합교육 기회를 넓히고 사회적 가치를 실천하는 비영리 교육 활동입니다.
+NOLCO는 고유번호증을 보유한 비영리 교육단체로, 청소년과 지역사회의 AI·SW 융합교육 기회를 넓히고 사회적 가치를 실천합니다.
 IF LAB과 사람 중심의 가치를 공유하며, 두 브랜드가 동일한 법적 조직이라는 의미는 아닙니다.
 
-NOLCO promotes access to interdisciplinary AI and software learning and community-centered educational experiences.
+NOLCO is a nonprofit educational group with a Korean tax identification certificate. It promotes access to interdisciplinary AI and software learning and community-centered educational experiences.
 It shares a human-centered philosophy with IF LAB; this does not imply that both are the same legal entity.
 
 - [공식 활동 소개 | Social impact](https://iflabnext.com/impact.html)
@@ -584,6 +588,47 @@ if mobile_source.is_file():
         doc = doc.replace('</head>', f'<link rel="stylesheet" href="/assets/{mobile_name}"></head>', 1)
         page.write_text(doc, encoding='utf-8')
 print('PASS: content-addressed scripts to prevent stale form handlers')
+
+# Public operator identification uses only information already provided for this site.
+# Registration status, business address and phone are not inferred.
+for page in output.glob('*.html'):
+    doc = page.read_text(encoding='utf-8')
+    en = page.name == 'en.html' or page.name.endswith('-en.html')
+    operator = ('Website operator: Kyungsim (Chloe) Lee' if en else '웹사이트 운영: 이경심(Chloe Lee)')
+    contact = 'Contact' if en else '문의'
+    info = ('<p class="operator-info">' + operator + '<br>' + contact +
+            ': <a href="mailto:contact@iflabnext.com">contact@iflabnext.com</a></p>')
+    if '<div class="footer-top"><div>' in doc:
+        doc, count = re.subn(r'(<div class="footer-top"><div>.*?</p>)(</div>)',
+                             lambda m: m.group(1) + info + m.group(2), doc, count=1, flags=re.S)
+        assert count == 1, page.name + ': footer identity insertion failed'
+    elif '<footer class="profile-footer">' in doc:
+        doc, count = re.subn(r'(<footer class="profile-footer">.*?</p>)',
+                             lambda m: m.group(1) + info, doc, count=1, flags=re.S)
+        assert count == 1, page.name + ': profile footer identity insertion failed'
+    else:
+        raise AssertionError(page.name + ': missing footer')
+    page.write_text(doc, encoding='utf-8')
+print('PASS: confirmed website operator and business contact on every public page')
+
+# Content regressions: accurate attribution, marketing scope and privacy revision.
+for name in ('index.html', 'en.html', 'impact.html', 'impact-en.html'):
+    doc = (output / name).read_text(encoding='utf-8')
+    assert '재구성' not in doc and 'reconstructed learning scene' not in doc, name
+for name in ('index.html','services.html'):
+    assert '한국규제과학센터 의뢰' in (output / name).read_text(encoding='utf-8'), name
+for name in ('en.html','services-en.html'):
+    assert 'Korea Regulatory Science Center' in (output / name).read_text(encoding='utf-8'), name
+assert '주최: 대한민국 국회' in (output / 'index.html').read_text(encoding='utf-8')
+assert 'Hosted by the National Assembly' in (output / 'en.html').read_text(encoding='utf-8')
+for name in ('index.html','asnm.html','en.html','asnm-en.html'):
+    doc=(output/name).read_text(encoding='utf-8')
+    assert '규칙 기반' not in doc and 'rule-based' not in doc and '파일럿' not in doc and 'pilot' not in doc.lower(), name
+for name in ('privacy.html','privacy-en.html'):
+    doc=(output/name).read_text(encoding='utf-8')
+    assert '초안 작성' not in doc and '운영 확정 전 검수 필요' not in doc, name
+print('PASS: updated engagement attribution, education illustration scope, ASNM wording and privacy revision')
+
 
 # Validate reciprocal English/Korean navigation and language-specific inquiry metadata.
 language_pairs = [('index.html','en.html'),('services.html','services-en.html'),('asnm.html','asnm-en.html'),('impact.html','impact-en.html'),('resources.html','resources-en.html'),('privacy.html','privacy-en.html'),('kyungsim-lee.html','kyungsim-lee-en.html')]

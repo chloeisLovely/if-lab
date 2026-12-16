@@ -47,6 +47,13 @@ try{
         assert.equal(await page.locator('.image-origin,.gallery-note,.proof-origin').count(),0);
         assert.equal(await page.locator('.case-filters button').count(),1);
         assert.equal(await page.locator('.case-card').count(),6);
+        const fullText=await page.locator('body').innerText();
+        assert(!/교육 장면 재구성|reconstructed learning scene/i.test(fullText),name+' stale illustration wording');
+        assert(fullText.includes(name==='en.html'?'Korea Regulatory Science Center':'한국규제과학센터 의뢰'),name+' missing commissioning attribution');
+        assert(fullText.includes(name==='en.html'?'Hosted by the National Assembly':'주최: 대한민국 국회'),name+' missing host attribution');
+        assert(fullText.includes(name==='en.html'?'accelerators':'액셀러레이터'),name+' missing ASNM audiences');
+        await rectCheck(page,'.operator-info');
+
         await rectCheck(page,'.hero-copy');await rectCheck(page,'.asnm-stage');await rectCheck(page,'.contact-form');
         await rectCheck(page,'.nav-container');await rectCheck(page,'.field-gallery');
         for(const attr of ['organization','name','email','service','message','inquiry-submit'])await rectCheck(page,'#'+attr);
@@ -77,7 +84,7 @@ try{
   }
   for(const name of subpages){
     const context=await setup(390,true,true);const page=await context.newPage();
-    try{await page.goto(origin+'/'+name,{waitUntil:'load'});await overflowCheck(page,name+' 390');console.log('PASS '+name+' 390px: no horizontal overflow')}
+    try{await page.goto(origin+'/'+name,{waitUntil:'load'});await overflowCheck(page,name+' 390');await rectCheck(page,'.operator-info');console.log('PASS '+name+' 390px: no horizontal overflow')}
     finally{await context.close()}
   }
   for(const name of homes){
