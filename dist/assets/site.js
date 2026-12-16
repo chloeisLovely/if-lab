@@ -18,7 +18,7 @@
     $$('a', menu).forEach(a => a.addEventListener('click', () => closeMenu()));
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) closeMenu(true); });
     document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target) && !menuBtn.contains(e.target)) closeMenu(); });
-    window.matchMedia(en ? '(min-width:1101px)' : '(min-width:781px)').addEventListener('change', e => { if (e.matches) closeMenu(); });
+    window.matchMedia('(min-width:1200px)').addEventListener('change', e => { if (e.matches) closeMenu(); });
   }
   if ($('#year')) $('#year').textContent = new Date().getFullYear();
   const reduced = window.matchMedia('(prefers-reduced-motion:reduce)').matches;

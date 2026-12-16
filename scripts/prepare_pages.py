@@ -71,8 +71,8 @@ asnm_id = base + '/asnm.html#asnm'
 brand_aliases = ['IF LAB NEXT', 'iflabnext', 'iflabnext.com']
 brand_description = 'IF LAB은 이경심(Chloe Lee)이 이끄는 AI·데이터·기술·교육 융합 브랜드입니다. 공식 웹사이트는 iflabnext.com이며 IF LAB NEXT(iflabnext)는 이 사이트의 검색 식별명입니다.'
 brand_description_en = 'IF LAB is an applied AI, data, technology and education brand led by Kyungsim (Chloe) Lee in South Korea. IF LAB NEXT (iflabnext) identifies its official website, iflabnext.com.'
-profile_roles = ['IF LAB (ASNM) 대표', 'NOLCO 대표', '코드클럽한국위원회 융합·AI 분과장']
-profile_roles_en = ['Head of IF LAB (ASNM)', 'Head of NOLCO', 'Head of the AI Convergence Division, Code Club Korea']
+profile_roles = ['IF LAB (ASNM) 대표', 'NOLCO 대표', '코드클럽 코리아 코드@52 융합AI 분과장']
+profile_roles_en = ['Head of IF LAB (ASNM)', 'Head of NOLCO', 'Head of the AI Convergence Division, Code@52, Code Club Korea']
 topics = ['Artificial Intelligence', 'Generative AI', 'Data Analytics', 'AI Transformation', 'AI Agents', 'Business Automation', 'Curriculum Design', 'Startup Simulation', 'Cybersecurity', 'Digital Ethics', 'Aerospace and Engineering Education', 'Technology Management']
 meta_specs = {
     'index.html': ('IF LAB | IF LAB NEXT 공식 홈페이지 · 이경심(Chloe Lee)', brand_description + ' AI·데이터 교육, AX, 업무자동화 및 기술·창업 프로젝트.'),
@@ -136,7 +136,7 @@ for filename, (title, description) in meta_specs.items():
         # Use existing typography and FAQ components; no new styling or layout.
         lead = '<p class="lead">IF LAB은 서로 다른 세계를 연결합니다.</p>'
         assert lead in doc, 'Brand introduction source changed'
-        doc = doc.replace(lead, lead + '<p>' + html.escape(brand_description) + '</p>', 1)
+        # The concise corporate introduction remains visible; search aliases are explained in the FAQ.
         doc = doc.replace('Founder · Educator · AI &amp; Technology Innovator', 'IF LAB (ASNM) · NOLCO 대표 | 코드클럽한국위원회 융합·AI 분과장')
         # Extend the existing visible FAQ with concise, factual answers.
         faq = '<div class="faq-list">'
@@ -565,16 +565,17 @@ print('PASS: Entity SEO site aliases, single WebSite identity, organization, pro
 # Serve content-addressed JavaScript so old browser/CDN caches cannot mix a new
 # form with the previous mailto-only submission handler.
 import hashlib
-for asset in ['site.js', 'analytics-consent.js']:
+for asset in ['site.js', 'analytics-consent.js', 'corporate.js', 'corporate.css']:
     source = output / 'assets' / asset
     if not source.is_file():
         continue
     content = source.read_bytes()
-    versioned = asset[:-3] + '-' + hashlib.sha256(content).hexdigest()[:12] + '.js'
+    versioned = source.stem + '-' + hashlib.sha256(content).hexdigest()[:12] + source.suffix
     (source.parent / versioned).write_bytes(content)
     for page in output.glob('*.html'):
         doc = page.read_text(encoding='utf-8')
-        new = doc.replace('src="assets/' + asset + '"', 'src="assets/' + versioned + '"').replace('src="/assets/' + asset + '"', 'src="/assets/' + versioned + '"')
+        attr = 'href' if source.suffix == '.css' else 'src'
+        new = doc.replace(attr + '="assets/' + asset + '"', attr + '="assets/' + versioned + '"').replace(attr + '="/assets/' + asset + '"', attr + '="/assets/' + versioned + '"')
         if new != doc:
             page.write_text(new, encoding='utf-8')
 print('PASS: content-addressed scripts to prevent stale form handlers')
