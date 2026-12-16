@@ -79,12 +79,12 @@ meta_specs = {
     'kyungsim-lee.html': ('이경심 (Kyungsim Lee · Chloe Lee) | IF LAB · NOLCO 대표', '이경심의 공식 한글 프로필. IF LAB(ASNM)·NOLCO 대표, 코드클럽한국위원회 융합·AI 분과장. AI·데이터 교육, 업무자동화, 정보보안·디지털 윤리, 항공우주 융합교육과 외부 활동 근거.'),
     'kyungsim-lee-en.html': ('Kyungsim Lee (Chloe Lee) | IF LAB & NOLCO | Official Profile', 'Official profile of Kyungsim (Chloe) Lee, head of IF LAB (ASNM) and NOLCO and AI Convergence Division head at Code Club Korea. Applied AI, data education, automation and technology entrepreneurship.'),
     'services.html': ('AI·데이터 교육, AX·업무자동화 및 융합교육 | IF LAB', '공공기관·기업·대학을 위한 생성형 AI, AI 에이전트, 데이터 분석, 업무자동화 및 항공우주·공학·비즈니스 융합교육과 커리큘럼 개발.'),
-    'asnm.html': ('ASNM | AI 기반 창업 의사결정 지원 프로젝트 | IF LAB', 'Adaptive Startup Navigation Model: 시장과 아이디어 탐색, 창업가 특성 및 사업 위험을 검토하는 AI 기반 창업 내비게이션 MVP·프로토타입.'),
+    'asnm.html': ('ASNM | AI 기반 창업 의사결정 지원 프로젝트 | IF LAB', 'Adaptive Startup Navigation Model: 시장과 아이디어 탐색, 창업가 특성 및 사업 위험을 검토하는 AI 기반 창업 의사결정 지원 서비스.'),
     'impact.html': ('NOLCO(놀코) | AI·SW 융합교육 및 사회적 가치 | IF LAB', 'NOLCO의 AI·SW 융합교육과 지역사회·미래세대 교육 기회 확대 활동. 프로젝트 기반 학습과 기술을 통한 사회적 가치.'),
     'resources.html': ('AI·데이터·창업 실무 무료 자료 | IF LAB Resources', 'AI 업무 혁신 체크리스트, 데이터 기반 의사결정 스타터, 창업 아이디어 검증 캔버스 및 IF LAB 소개서를 PDF와 Markdown으로 제공하는 무료 자료실.'),
     'en.html': ('IF LAB | Applied AI, Data, Technology & Education | Chloe Lee', brand_description_en + ' Discover AI transformation, automation, education, technology entrepreneurship, and collaboration.'),
     'services-en.html': ('AI Training, Data Analytics & Learning Design | IF LAB', 'Tailored practical AI and AX training, data analysis, automation, learning and curriculum design, aerospace and engineering education.'),
-    'asnm-en.html': ('ASNM | AI-Powered Startup Decision Support | IF LAB', 'Explore Adaptive Startup Navigation Model, a startup opportunity discovery and decision-support MVP.'),
+    'asnm-en.html': ('ASNM | AI-Powered Startup Decision Support | IF LAB', 'Explore Adaptive Startup Navigation Model, a startup opportunity discovery and decision-support service.'),
     'impact-en.html': ('NOLCO | Technology Education & Social Impact | IF LAB', 'NOLCO expands software and AI learning opportunities for communities and future generations.'),
     'resources-en.html': ('Free AI, Data & Startup Resources | IF LAB', 'Explore the IF LAB resource library, with Korean PDF and Markdown templates for AI workflows, data-driven decisions and startup idea validation.'),
 }
@@ -145,13 +145,9 @@ for filename, (title, description) in meta_specs.items():
                 '<details><summary>IF LAB NEXT 또는 iflabnext는 무엇인가요?</summary>'
                 '<p>' + html.escape(brand_description) + ' <a href="kyungsim-lee.html">이경심 공식 프로필</a> · '
                 '<a href="kyungsim-lee-en.html" hreflang="en">English profile</a></p></details>'
-                '<details><summary>이경심(Chloe Lee)은 어떤 일을 하나요?</summary>'
-                '<p>이경심(Kyungsim Lee, Chloe Lee)은 IF LAB(ASNM)과 NOLCO의 대표이자 코드클럽한국위원회 융합·AI 분과장입니다. '
-                'AI·데이터 교육, 업무자동화, 기술 기반 창업 프로젝트를 기획하고 운영합니다. '
-                '<a href="kyungsim-lee.html">공식 프로필과 활동 근거</a>에서 자세히 확인할 수 있습니다.</p></details>'
                 '<details><summary>IF LAB, NOLCO, ASNM은 어떤 관계인가요?</summary>'
                 '<p>IF LAB은 AI·데이터·기술과 비즈니스를 연결하는 브랜드이며, NOLCO는 AI·SW 교육과 사회적 가치를 실천합니다. '
-                'ASNM은 IF LAB의 AI 기반 창업 의사결정 지원 프로토타입입니다.</p></details>'
+                'ASNM은 IF LAB의 AI 기반 창업 의사결정 지원 서비스입니다.</p></details>'
             )
             doc = doc.replace(faq, faq + extra, 1)
 
@@ -205,7 +201,7 @@ for filename, (title, description) in meta_specs.items():
                 {'@type': 'CreativeWork', '@id': asnm_id, 'name': 'ASNM', 'alternateName': 'Adaptive Startup Navigation Model', 'url': base + '/asnm.html', 'description': 'AI 기반 창업 의사결정 지원 프로토타입', 'creator': {'@id': iflab_id}},
             ]
         elif filename == 'asnm.html':
-            graph.append({'@type': 'CreativeWork', '@id': asnm_id, 'name': 'ASNM', 'alternateName': 'Adaptive Startup Navigation Model', 'url': page_url, 'description': 'AI 기반 창업 의사결정 지원 MVP·프로토타입'})
+            graph.append({'@type': 'CreativeWork', '@id': asnm_id, 'name': 'ASNM', 'alternateName': 'Adaptive Startup Navigation Model', 'url': page_url, 'description': 'AI 기반 창업 의사결정 지원 서비스'})
         elif filename == 'impact.html':
             graph.append({'@type': 'Organization', '@id': nolco_id, 'name': 'NOLCO', 'alternateName': '놀코', 'url': page_url})
         doc = add_jsonld(doc, graph)
@@ -450,9 +446,9 @@ Engagement scope is determined through consultation.
     ai_asnm = '''# ASNM | Adaptive Startup Navigation Model
 
 ASNM은 창업을 고민하는 사람이 기회와 아이디어를 탐색하고 의사결정을 검토하도록 돕는 IF LAB의 AI 기반 프로젝트입니다.
-현재 의사결정 지원 MVP·프로토타입이며 창업 성공, 투자 성과 또는 심리 진단을 보장하지 않습니다.
+창업 의사결정 지원 서비스이며 일부 기능은 개선 중입니다. 창업 성공, 투자 성과 또는 심리 진단을 보장하지 않습니다.
 
-ASNM is an evolving AI-supported startup decision-making prototype associated with IF LAB. It supports exploration and reflection; it does not guarantee business or investment outcomes or provide validated psychological diagnoses.
+ASNM is an evolving AI-supported startup decision-making service associated with IF LAB. It supports exploration and reflection; it does not guarantee business or investment outcomes or provide validated psychological diagnoses.
 
 - [공식 프로젝트 소개 | Project overview](https://iflabnext.com/asnm.html)
 '''
@@ -480,7 +476,7 @@ IF LAB connects practical technology, learning and business. This directory prov
 - [이경심 공식 프로필](https://iflabnext.com/kyungsim-lee.html): Korean professional profile and public references.
 - [Kyungsim (Chloe) Lee](https://iflabnext.com/kyungsim-lee-en.html): English professional profile.
 - [Services](https://iflabnext.com/services.html): Public service categories.
-- [ASNM](https://iflabnext.com/asnm.html): Startup decision-support prototype.
+- [ASNM](https://iflabnext.com/asnm.html): Startup decision-support service.
 - [NOLCO](https://iflabnext.com/impact.html): Education and social impact.
 - [Resources](https://iflabnext.com/resources.html): Public resource catalog; respect the stated usage terms.
 
