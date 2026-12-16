@@ -114,6 +114,19 @@
     if('IntersectionObserver'in window)new IntersectionObserver(e=>{visible=e[0].isIntersecting;sync()},{threshold:.01}).observe(stage);
     hero.addEventListener('pointermove',e=>{if(!fine.matches||!running())return;const r=hero.getBoundingClientRect();targetX=Math.max(-1,Math.min(1,(e.clientX-r.left)/r.width*2-1));targetY=Math.max(-1,Math.min(1,(e.clientY-r.top)/r.height*2-1));},{passive:true});
     hero.addEventListener('pointerleave',()=>{targetX=targetY=0},{passive:true});
+    // On a touch screen the globe follows a horizontal drag while normal vertical scrolling remains native.
+    let touchPointer=null;
+    const field=stage.closest('.kinetic-field')||stage;
+    const touchPosition=e=>{
+      const r=field.getBoundingClientRect();
+      targetX=Math.max(-1,Math.min(1,(e.clientX-r.left)/r.width*2-1));
+      targetY=Math.max(-1,Math.min(1,(e.clientY-r.top)/r.height*2-1));
+    };
+    field.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!running())return;touchPointer=e.pointerId;touchPosition(e)},{passive:true});
+    field.addEventListener('pointermove',e=>{if(e.pointerId===touchPointer&&running())touchPosition(e)},{passive:true});
+    const endTouch=e=>{if(e.pointerId===touchPointer){touchPointer=null;targetX=targetY=0}};
+    field.addEventListener('pointerup',endTouch,{passive:true});field.addEventListener('pointercancel',endTouch,{passive:true});field.addEventListener('pointerleave',endTouch,{passive:true});
+
     new MutationObserver(sync).observe(hero,{attributes:true,attributeFilter:['data-motion']});
     reduced.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);sync();
   }
@@ -126,6 +139,7 @@
     let paused=reduced.matches;
     const sync=()=>{windowEl.dataset.paused=String(paused||reduced.matches);toggle.hidden=reduced.matches;toggle.textContent=paused?toggle.dataset.play:toggle.dataset.pause;toggle.setAttribute('aria-pressed',String(paused))};
     toggle.addEventListener('click',()=>{paused=!paused;sync()});reduced.addEventListener('change',()=>{paused=reduced.matches;sync()});sync();
+    windowEl.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!paused&&!reduced.matches){paused=true;sync()}},{passive:true});
   });
   // Real screenshots can switch their visual depth without rebuilding either link.
   document.querySelectorAll('[data-preview-stack]').forEach(stack=>{

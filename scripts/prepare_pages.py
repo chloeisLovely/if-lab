@@ -574,6 +574,15 @@ for asset in ['site.js', 'analytics-consent.js', 'corporate.js', 'corporate.css'
         new = doc.replace(attr + '="assets/' + asset + '"', attr + '="assets/' + versioned + '"').replace(attr + '="/assets/' + asset + '"', attr + '="/assets/' + versioned + '"')
         if new != doc:
             page.write_text(new, encoding='utf-8')
+# A shared mobile-only layer is appended last on every public page.
+mobile_source = output / 'assets' / 'mobile.css'
+if mobile_source.is_file():
+    mobile_name = 'mobile-' + hashlib.sha256(mobile_source.read_bytes()).hexdigest()[:12] + '.css'
+    (mobile_source.parent / mobile_name).write_bytes(mobile_source.read_bytes())
+    for page in output.glob('*.html'):
+        doc = page.read_text(encoding='utf-8')
+        doc = doc.replace('</head>', f'<link rel="stylesheet" href="/assets/{mobile_name}"></head>', 1)
+        page.write_text(doc, encoding='utf-8')
 print('PASS: content-addressed scripts to prevent stale form handlers')
 
 # Validate reciprocal English/Korean navigation and language-specific inquiry metadata.

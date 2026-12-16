@@ -37,6 +37,13 @@ jobs:
           node scripts/test_inquiry_worker.mjs
       - name: Prepare GitHub Pages artifact
         run: python scripts/prepare_pages.py
+      - name: Verify responsive touch layouts in Chromium
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.57.0
+          if ! command -v google-chrome >/dev/null && ! command -v google-chrome-stable >/dev/null; then
+            npx playwright install chromium
+          fi
+          node scripts/test_responsive.mjs
       - name: Prepare public IndexNow key
         run: python scripts/indexnow.py prepare
       - name: Install PDF inspection tools
