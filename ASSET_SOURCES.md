@@ -5,3 +5,4 @@
 - SSAFY: official program wordmark displayed at https://www.ssafy.com/ksp/servlet/swp.main.controller.SwpIntroServlet?p_fix=1
 - The remaining entries are English text identifiers, rather than reconstructed logos or unauthorized government seals. Marks identify historical educational participation, not sponsorship, affiliation or endorsements.
 - All eight `dist/assets/education/*.webp` images are generated documentary-style illustrative scenes, not photographs or videos of actual IF LAB or NOLCO sessions. Each is visibly labeled as AI-generated on the site; visible human faces have been pixelated. The educational program descriptions are separately based on user-provided activities.
+- The five revised education scenes use varied uniforms across schools and a female university/young-adult lecturer. They remain anonymized illustrative scenes.
